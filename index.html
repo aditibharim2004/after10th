@@ -2,666 +2,1336 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fff3b0">
-<title>Explore by Stage — mycareerpath.in</title>
-<meta name="description" content="Start from where you are: after 10th, 12th, graduation or PG.">
-<link rel="canonical" href="https://mycareerpath.in/explore/">
-<link rel="icon" type="image/webp" href="https://mycareerpath.in/favicon.webp">
-<meta property="og:title" content="Explore by Stage — mycareerpath.in">
-<meta property="og:description" content="Start from where you are: after 10th, 12th, graduation or PG.">
-<meta property="og:image" content="/logo-h.webp">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="en_IN">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="msvalidate.01" content="3AC86556FE3201A5DCB5EF3BFCF1A715">
-
-<!-- Google Analytics (GA4) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-SJV092Q576"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-SJV092Q576');
-</script>
-
-<!-- Google Sign-In + Sign in with Apple -->
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js" async defer></script>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareerPath – Find your career after 10th, 12th, UG & PG</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-/* ============ PALETTE ============
-   These are only the starting values. The theme script below
-   replaces them with the colour of the selected menu item. */
-:root{
-  --brand:#540b0e;        /* main colour of the page (buttons, avatar) */
-  --brand-2:#7d1a1f;      /* second shade for gradients */
-  --on-brand:#fff1f1;     /* text on top of the main colour */
-  --ink:#540b0e;          /* dark text colour */
-  --ink-rgb:84,11,14;
-  --muted:#8a4a4d;
-  --cream:#fff1f1;        /* light text on dark backgrounds */
-  --rose-1:#fff5f5;
-  --rose-2:#fbe4e4;
-  --rose-3:#f5d2d3;
-  --rose-4:#eab9bb;
-  --card:rgba(255,255,255,.72);
-  --line:rgba(var(--ink-rgb),.22);
-  --radius:20px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
-  color:var(--ink);
-  line-height:1.6;
-  min-height:100vh;
-  background:
-    radial-gradient(700px 500px at 5% 0%, var(--rose-3), transparent 65%),
-    radial-gradient(700px 500px at 100% 5%, var(--rose-2), transparent 65%),
-    radial-gradient(800px 600px at 0% 100%, var(--rose-2), transparent 65%),
-    radial-gradient(700px 500px at 100% 100%, var(--rose-3), transparent 65%),
-    linear-gradient(160deg,#fff,var(--rose-1) 50%,var(--rose-2));
-  background-attachment:fixed;
-}
-a{color:inherit;text-decoration:none}
-img{max-width:100%}
-.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
-
-.bg-orb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.bg-orb::before,.bg-orb::after{content:"";position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;animation:float 16s ease-in-out infinite}
-.bg-orb::before{width:380px;height:380px;background:var(--rose-4);top:15%;left:-90px}
-.bg-orb::after{width:340px;height:340px;background:var(--rose-3);bottom:10%;right:-70px;animation-delay:-8s}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-35px)}}
-.grid-fade{display:none}
-nav,main,section,footer{position:relative;z-index:1}
-
-/* ============ POP-UP EFFECT (driven by cursor distance in JS) ============ */
-.pop{
-  transform:translateY(var(--py,0px)) scale(var(--ps,1));
-  transition:transform .18s ease-out,background .3s,color .3s,box-shadow .3s,border-color .3s,outline-color .3s;
-  will-change:transform;
-}
-.pop[style*="--ps: 1."]{box-shadow:0 14px 30px -12px rgba(var(--ink-rgb),.45)}
-
-/* ============ NAV ============ */
-body > nav{
-  position:sticky;top:0;z-index:50;
-  backdrop-filter:blur(14px);
-  background:rgba(255,255,255,.78);
-  border-bottom:1px solid var(--line);
-}
-body > nav .wrap{display:flex;align-items:center;gap:18px;height:66px;max-width:1100px}
-.logo{display:inline-flex}
-.logo img{height:30px;width:auto;display:block}
-.nav-links{display:flex;gap:6px;font-size:14px;color:var(--muted);margin-left:10px}
-.nav-links a,.ftr-links a[data-theme]{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:9px}
-/* small colour dot showing each page's colour */
-.nav-links a::before,.ftr-links a[data-theme]::before{
-  content:"";width:9px;height:9px;border-radius:50%;background:var(--dot,var(--brand));
-  box-shadow:0 0 0 1.5px rgba(var(--ink-rgb),.25);flex:none
-}
-.nav-links a:hover{color:var(--ink);background:var(--rose-2)}
-.nav-links a.active{background:var(--brand);color:var(--on-brand);font-weight:700}
-.nav-auth{display:flex;gap:8px;align-items:center;margin-left:auto}
-#userChip{font-size:13px;background:var(--rose-3);color:var(--ink);padding:6px 12px;border-radius:999px}
-.nav-toggle{display:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;cursor:pointer}
-
-/* ============ BUTTONS ============ */
-.btn{
-  border:0;cursor:pointer;font-weight:700;font-size:14px;padding:9px 20px;border-radius:12px;
-  color:var(--on-brand);background:linear-gradient(135deg,var(--brand),var(--brand-2));font-family:inherit
-}
-.btn:hover{box-shadow:0 10px 22px -8px rgba(var(--ink-rgb),.7)}
-.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.btn-ghost:hover{background:var(--rose-2)}
-.btn[hidden]{display:none}
-
-/* ============ MAIN ============ */
-main.wrap{max-width:900px;padding:60px 22px 20px}
-.crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:14px}
-.crumb a{display:inline-block}
-.crumb a:hover{text-decoration:underline}
-.crumb .cur{color:var(--ink);font-weight:600}
-.kicker{
-  display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--ink);background:var(--rose-3);padding:5px 14px;border-radius:999px
-}
-h1{font-size:clamp(28px,5vw,44px);font-weight:800;margin:12px 0}
-main > p{color:var(--muted);font-size:17px}
-
-.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:28px}
-.glass{
-  display:block;background:var(--card);backdrop-filter:blur(10px);cursor:pointer;
-  border:1px solid var(--line);border-radius:var(--radius);padding:24px;
-  box-shadow:0 8px 30px -18px rgba(var(--ink-rgb),.35)
-}
-a.glass:hover{border-color:var(--ink)}
-.grid2 .glass:nth-child(1){background:linear-gradient(145deg,#fff,var(--rose-2))}
-.grid2 .glass:nth-child(2){background:linear-gradient(145deg,#fff,var(--rose-3))}
-.grid2 .glass:nth-child(3){background:linear-gradient(145deg,#fff,var(--rose-3))}
-.grid2 .glass:nth-child(4){background:linear-gradient(145deg,#fff,var(--rose-2))}
-.glass h3{font-size:20px;margin-bottom:6px;color:var(--ink)}
-.glass p{color:var(--muted);font-size:14px}
-
-/* ============ ABOUT / TERMS ============ */
-.sec{max-width:900px;margin:0 auto;padding:50px 22px}
-.sec h2{font-size:clamp(24px,4vw,34px);font-weight:800;margin:10px 0 16px}
-.about-card{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;background:linear-gradient(145deg,#fff,var(--rose-3))}
-.about-card > div:last-child{flex:1;min-width:240px}
-.about-card p{color:var(--muted);font-size:16px;margin-bottom:10px}
-.about-card p strong{color:var(--ink);font-size:19px}
-.avatar{
-  width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;cursor:pointer;
-  font-size:34px;font-weight:800;color:var(--on-brand);background:linear-gradient(135deg,var(--brand),var(--brand-2))
-}
-.terms-box{max-height:340px;overflow:auto;font-size:14px;cursor:default;background:linear-gradient(145deg,#fff,var(--rose-2))}
-.terms-box h4{margin:16px 0 4px;color:var(--ink)}
-.terms-box p{color:var(--muted)}
-.terms-box::-webkit-scrollbar{width:8px}
-.terms-box::-webkit-scrollbar-thumb{background:var(--ink);border-radius:8px}
-
-/* ============ FOOTER ============ */
-.ftr{margin-top:40px;background:rgba(255,255,255,.78);border-top:1px solid var(--line);padding:34px 0 18px}
-.ftr-in{display:flex;gap:30px;justify-content:space-between;flex-wrap:wrap}
-.ftr-brand{max-width:380px}
-.ftr-brand img{height:26px;width:auto;margin-bottom:8px}
-.ftr-brand p{font-size:13px;color:var(--muted)}
-.ftr-links{display:flex;flex-wrap:wrap;gap:8px 10px;font-size:14px;color:var(--muted);align-content:flex-start;max-width:460px}
-.ftr-links a{display:inline-block;padding:4px 10px;border-radius:9px}
-.ftr-links a[data-theme]{display:inline-flex}
-.ftr-links a:hover{color:var(--ink);background:var(--rose-2)}
-.ftr-legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-
-/* ============ AUTH MODAL ============ */
-.modal{
-  position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;
-  background:rgba(var(--ink-rgb),.4);backdrop-filter:blur(8px)
-}
-.modal[hidden]{display:none}
-.modal-card{
-  width:100%;max-width:410px;border-radius:24px;padding:30px;position:relative;
-  background:linear-gradient(160deg,#fff,var(--rose-1) 60%,var(--rose-2));
-  border:1px solid var(--line);box-shadow:0 30px 70px -20px rgba(var(--ink-rgb),.55)
-}
-.modal-card h3{font-size:24px;margin-bottom:4px;color:var(--ink)}
-.modal-card > p{font-size:13px;color:var(--muted);margin-bottom:18px}
-.close{position:absolute;top:12px;right:16px;background:none;border:0;color:var(--muted);font-size:26px;cursor:pointer;line-height:1}
-.tabs{display:flex;background:var(--rose-3);border-radius:12px;padding:4px;margin-bottom:18px}
-.tabs button{flex:1;border:0;background:none;color:var(--ink);padding:9px;border-radius:9px;font-weight:700;cursor:pointer;font-family:inherit}
-.tabs button.on{background:var(--brand);color:var(--on-brand)}
-.sso{
-  display:block;width:100%;padding:12px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);
-  background:#fff;color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;font-family:inherit
-}
-.sso:hover{background:var(--rose-2);border-color:var(--ink)}
-.or{text-align:center;font-size:12px;color:var(--muted);margin:14px 0}
-.field{
-  width:100%;padding:12px 14px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);
-  background:#fff;color:var(--ink);font-size:14px;font-family:inherit;outline:none;transition:.2s
-}
-.field::placeholder{color:var(--muted);opacity:.65}
-.field:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(var(--ink-rgb),.15)}
-.field[hidden],.chk[hidden]{display:none}
-.chk{display:flex;gap:8px;font-size:12px;color:var(--muted);margin:6px 0 14px;align-items:flex-start}
-.chk a{color:var(--ink);text-decoration:underline}
-.chk input{accent-color:var(--ink)}
-.modal-card .btn{width:100%;padding:13px}
-.msg{font-size:13px;margin-top:12px;min-height:18px;color:var(--ink)}
-
-/* ============ CLICK = COLOUR CONTRAST CHANGES ============ */
-.glass.is-selected,
-.grid2 .glass.is-selected{background:var(--ink);border-color:var(--ink)}
-.glass.is-selected h3,
-.glass.is-selected p,
-.glass.is-selected p strong{color:var(--cream)}
-.glass.is-selected .avatar{background:var(--cream);color:var(--ink)}
-.sso.is-selected{background:var(--ink);color:var(--cream);border-color:var(--ink)}
-.ftr-links a.is-selected{background:var(--ink);color:var(--cream)}
-.btn.flash{background:#fff;color:var(--ink);outline:2px solid var(--ink)}
-.btn-ghost.flash{background:var(--ink);color:var(--cream)}
-.avatar.flash{background:var(--cream);color:var(--ink);outline:3px solid var(--ink)}
-.close.flash,.nav-toggle.flash{background:var(--ink);color:var(--cream);border-radius:10px}
-.logo.flash img{filter:invert(1) hue-rotate(180deg)}
-.pop:active{filter:brightness(.92)}
-
-/* ============ RESPONSIVE ============ */
-@media(max-width:900px){
-  .nav-links{gap:2px;font-size:13px}
-  .nav-links a{padding:6px 7px}
-}
-@media(max-width:820px){
-  .grid2{grid-template-columns:1fr}
-  .nav-toggle{display:block}
-  .nav-links{
-    display:none;position:absolute;top:66px;left:0;right:0;flex-direction:column;gap:0;margin:0;font-size:14px;
-    background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);padding:8px 22px
-  }
-  .nav-links.open{display:flex}
-  .nav-links a{padding:12px 10px}
-}
-@media(prefers-reduced-motion:reduce){
-  .pop{transition:none;transform:none!important}
-  .bg-orb::before,.bg-orb::after{animation:none}
-}
+:root{--ink:#fff;--card:rgba(255,255,255,.13);--line:rgba(255,255,255,.28)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',sans-serif;color:var(--ink);background:#1d4e89;transition:background .4s;line-height:1.55}
+h1,h2,h3{font-family:'Fraunces',serif;margin:0 0 .4em}
+h1{font-size:clamp(2.2rem,6vw,4.2rem);line-height:1.05}
+a{color:inherit}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 20px;background:rgba(0,0,0,.25);position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
+nav b{font-family:'Fraunces',serif;font-size:1.3rem;margin-right:auto}
+nav a{text-decoration:none;padding:6px 12px;border-radius:20px;font-size:.9rem}
+nav a.on,nav a:hover{background:rgba(255,255,255,.25)}
+main{max-width:1100px;margin:auto;padding:28px 20px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:1.1rem}.card p{margin:.3em 0;font-size:.93rem}
+.ico{font-size:2rem;display:inline-block;transition:transform .18s cubic-bezier(.3,1.8,.5,1),filter .18s;cursor:pointer}
+.ico.near{transform:scale(1.55) rotate(-6deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));position:relative;z-index:3}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tabs button,.btn{font:inherit;border:1px solid var(--line);background:transparent;color:inherit;padding:8px 16px;border-radius:22px;cursor:pointer}
+.tabs button.on,.btn.fill{background:#fff;color:#222;font-weight:700}
+.btn:hover,.tabs button:hover{background:rgba(255,255,255,.25)}.btn.fill:hover{background:#fff}
+input,select{font:inherit;padding:9px 14px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.15);color:inherit}
+input::placeholder{color:rgba(255,255,255,.7)}option{color:#222}
+.hero{padding:40px 0 10px;max-width:760px}
+.link{display:inline-block;margin-top:6px;margin-right:12px;font-weight:700;font-size:.9rem}
+.tag{font-size:.78rem;background:rgba(0,0,0,.25);padding:2px 9px;border-radius:12px;margin-right:4px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:9}
+#modal.show{display:grid}
+#modal div{background:#fff;color:#222;padding:30px;border-radius:18px;width:min(380px,90vw);text-align:center}
+#modal button{display:block;width:100%;margin:10px 0;padding:12px;border-radius:12px;border:1px solid #ccc;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+#modal button:hover{background:#f3f3f3}
+.note{font-size:.82rem;opacity:.85}
+footer{text-align:center;padding:20px;font-size:.85rem;background:rgba(0,0,0,.25)}
+.crumb{font-size:.9rem;margin-bottom:10px}.crumb a{font-weight:700}
+.catcard{display:block;text-decoration:none}
+.catcard .n{float:right;background:rgba(0,0,0,.28);border-radius:14px;padding:2px 10px;font-weight:700;font-size:.85rem}
+.glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:14px 0}
+.glance div{background:rgba(0,0,0,.22);border-radius:12px;padding:10px 14px}
+.glance small{display:block;opacity:.75;font-size:.78rem}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;position:relative;padding:10px 14px 10px 50px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;background:#fff;color:#222;font-weight:700;display:grid;place-items:center}
+.jl{padding-left:20px;max-width:780px}.jl li{margin:6px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:700}
+.chips a,.chips span{display:inline-block;background:rgba(0,0,0,.25);padding:4px 12px;border-radius:16px;margin:3px 4px 3px 0;text-decoration:none;font-size:.9rem}
+.chips a:hover{background:rgba(255,255,255,.3)}
+@media(prefers-reduced-motion:reduce){.ico{transition:none}}
 </style>
-
-<!-- ================= PAGE COLOUR THEMES =================
-     Home #335c67 | Profession #fff3b0 | Exams #fe7f2d | Universities #540b0e (you did not give one)
-     Freelance #ad2831 | Govt Jobs #bc6c25 | About #111d13                                   -->
-<script>
-(function(){
-  var THEMES = {
-    home:'#335c67', profession:'#fff3b0', exams:'#fe7f2d', universities:'#540b0e',
-    freelance:'#ad2831', govt:'#bc6c25', about:'#111d13'
-  };
-  var PATHS = { '':'home', explore:'profession', exams:'exams', universities:'universities',
-                freelance:'freelance', 'govt-jobs':'govt', about:'about' };
-  var W=[255,255,255], B=[0,0,0];
-
-  function rgb(h){ h=h.replace('#',''); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16); }); }
-  function mix(a,b,t){ return a.map(function(v,i){ return Math.round(v*(1-t)+b[i]*t); }); }
-  function css(c){ return 'rgb('+c.join(',')+')'; }
-  function lum(c){
-    var l=c.map(function(v){ v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); });
-    return .2126*l[0]+.7152*l[1]+.0722*l[2];
-  }
-  function ratio(a,b){ var x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
-
-  function markActive(key){
-    [].forEach.call(document.querySelectorAll('.nav-links a[data-theme]'), function(a){
-      a.classList.toggle('active', a.getAttribute('data-theme') === key);
-    });
-  }
-
-  function apply(key){
-    if (!THEMES[key]) key = 'profession';
-    var base = rgb(THEMES[key]);
-
-    // dark text colour taken from the base colour
-    var ink = base, k = 0;
-    while (lum(ink) > 0.05 && k < 1) { k += .05; ink = mix(base, B, k); }
-
-    var onBrand = ratio(base, W) >= ratio(base, ink) ? W : ink;
-    var brand2  = lum(base) < .05 ? mix(base, W, .22) : mix(base, ink, .3);
-    var light   = lum(base) > .6;
-    var t = light ? [.7,.5,.3,.12] : [.94,.87,.76,.6];
-
-    var s = document.documentElement.style;
-    s.setProperty('--brand',    css(base));
-    s.setProperty('--brand-2',  css(brand2));
-    s.setProperty('--on-brand', css(onBrand));
-    s.setProperty('--ink',      css(ink));
-    s.setProperty('--ink-rgb',  ink.join(','));
-    s.setProperty('--muted',    css(mix(ink, W, .35)));
-    s.setProperty('--cream',    css(mix(base, W, .93)));
-    s.setProperty('--rose-1',   css(mix(base, W, t[0])));
-    s.setProperty('--rose-2',   css(mix(base, W, t[1])));
-    s.setProperty('--rose-3',   css(mix(base, W, t[2])));
-    s.setProperty('--rose-4',   css(mix(base, W, t[3])));
-
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', THEMES[key]);
-    markActive(key);
-    return key;
-  }
-
-  function detect(){
-    var seg = (location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0] || '').toLowerCase();
-    if (/\.html?$/.test(seg)) seg = '#local';           // local file (explore.html etc.)
-    if (PATHS.hasOwnProperty(seg)) return PATHS[seg];   // real site: colour by page
-    try { var saved = localStorage.getItem('mcp-theme-key'); if (THEMES[saved]) return saved; } catch(e){}
-    return 'profession';                                // this page is "Explore" = Profession
-  }
-
-  window.mcpTheme = {
-    set: function(key){
-      var k = apply(key);
-      try { localStorage.setItem('mcp-theme-key', k); } catch(e){}
-    },
-    refresh: function(){ apply(detect()); }
-  };
-  apply(detect());
-})();
-</script>
 </head>
-
 <body>
-<div class="bg-orb"></div>
-<div class="grid-fade"></div>
-
-<!-- NAV -->
-<nav>
-  <div class="wrap">
-    <a href="https://mycareerpath.in/" class="logo">
-      <img src="https://mycareerpath.in/logo-h.webp" alt="mycareerpath.in">
-    </a>
-    <div class="nav-links">
-      <a href="https://mycareerpath.in/" data-theme="home" style="--dot:#335c67">Home</a>
-      <a href="https://mycareerpath.in/explore" data-theme="profession" style="--dot:#fff3b0">Profession</a>
-      <a href="https://mycareerpath.in/exams" data-theme="exams" style="--dot:#fe7f2d">Exams</a>
-      <a href="https://mycareerpath.in/universities" data-theme="universities" style="--dot:#540b0e">Universities</a>
-      <a href="https://mycareerpath.in/freelance/" data-theme="freelance" style="--dot:#ad2831">Freelance</a>
-      <a href="https://mycareerpath.in/govt-jobs" data-theme="govt" style="--dot:#bc6c25">Govt Jobs</a>
-      <a href="https://mycareerpath.in/about" data-theme="about" style="--dot:#111d13">About</a>
-    </div>
-    <div class="nav-auth">
-      <span id="userChip" hidden></span>
-      <button class="btn btn-ghost" id="btnLogin" onclick="openAuth('login')">Log in</button>
-      <button class="btn" id="btnSignup" onclick="openAuth('signup')">Sign up</button>
-      <button class="btn btn-ghost" id="btnLogout" onclick="logout()" hidden>Log out</button>
-    </div>
-    <button class="nav-toggle" aria-label="Menu">☰</button>
-  </div>
-</nav>
-
-<!-- MAIN -->
-<main class="wrap">
-  <nav class="crumb" aria-label="Breadcrumb">
-    <a href="https://mycareerpath.in/">Home</a><span class="sep">›</span><span class="cur">Explore</span>
-  </nav>
-  <div class="kicker">Explore</div>
-  <h1>Explore by Stage</h1>
-  <p>Not sure what to become? Start from where you are today.</p>
-
-  <div class="grid2">
-    <a href="https://mycareerpath.in/search?stage=after-10th" class="glass">
-      <h3>After 10th</h3>
-      <p>Pick the right stream (PCM/PCB/Commerce/Arts) and discover careers that open up.</p>
-    </a>
-    <a href="https://mycareerpath.in/search?stage=after-12th" class="glass">
-      <h3>After 12th</h3>
-      <p>Enter via entrance exams (NEET/JEE/CUET/CLAT…) or direct admission.</p>
-    </a>
-    <a href="https://mycareerpath.in/search?stage=after-graduation" class="glass">
-      <h3>After Graduation</h3>
-      <p>PG, MBA, UPSC, professional courses and skill-based careers.</p>
-    </a>
-    <a href="https://mycareerpath.in/search?stage=after-pg-phd" class="glass">
-      <h3>After PG / PhD</h3>
-      <p>Research, academia, super-specialisation and senior roles.</p>
-    </a>
-  </div>
-</main>
-
-<!-- ABOUT -->
-<section class="sec" id="about">
-  <div class="kicker">About</div>
-  <h2>Meet the builder</h2>
-  <div class="glass about-card">
-    <div class="avatar">A</div>
-    <div>
-      <p><strong>Hey, it’s Aditi Bharimall here 👋</strong></p>
-      <p>I built this website/app to clear your doubts about which path you should take — and to explain every option in simple, honest detail, so you can choose your career with confidence.</p>
-      <p>Whether you’re after 10th, 12th, graduation or PG, mycareerpath.in is here to guide you step by step.</p>
-    </div>
-  </div>
-</section>
-
-<!-- TERMS -->
-<section class="sec" id="terms">
-  <div class="kicker">Legal</div>
-  <h2>Terms &amp; Conditions</h2>
-  <div class="glass terms-box">
-    <p><em>Last updated: December 2026</em></p>
-    <h4>1. Acceptance of terms</h4>
-    <p>By accessing or using mycareerpath.in (“the Site”), you agree to these Terms &amp; Conditions. If you do not agree, please do not use the Site.</p>
-    <h4>2. Purpose of the Site</h4>
-    <p>The Site provides general career, exam, university and salary information. It is for guidance only and is not professional, legal or financial advice.</p>
-    <h4>3. Accuracy of information</h4>
-    <p>All figures (salaries, fees, dates, cut-offs) are indicative. Please confirm on official sources before making any decision. We do not guarantee admission, jobs or outcomes.</p>
-    <h4>4. User accounts</h4>
-    <p>You may sign up using Google or Apple. You are responsible for your account activity and must provide accurate information. You must be 13 years or older; users under 18 should use the Site with a parent or guardian’s awareness.</p>
-    <h4>5. Privacy &amp; data</h4>
-    <p>We collect only basic details (name, email) from your sign-in provider to create your account and personalise your experience. We do not sell your personal data. We use analytics (Google Analytics) to improve the Site.</p>
-    <h4>6. Acceptable use</h4>
-    <p>Do not misuse the Site, attempt to hack it, scrape it at scale, or post unlawful or misleading content.</p>
-    <h4>7. Intellectual property</h4>
-    <p>Content, design and branding on the Site belong to mycareerpath.in unless stated otherwise. You may not copy or republish it without permission.</p>
-    <h4>8. Third-party links</h4>
-    <p>The Site may link to third-party websites. We are not responsible for their content or policies.</p>
-    <h4>9. Limitation of liability</h4>
-    <p>The Site is provided “as is”. We are not liable for any loss arising from reliance on the information provided.</p>
-    <h4>10. Changes &amp; contact</h4>
-    <p>We may update these terms at any time; continued use means you accept the changes. Questions? Contact us through the About section.</p>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer class="ftr">
-  <div class="wrap ftr-in">
-    <div class="ftr-brand">
-      <img src="https://mycareerpath.in/logo-h.webp" alt="mycareerpath.in">
-      <p>India's career knowledge graph — source-stamped facts on 650+ professions, exams, universities, timelines &amp; salaries.</p>
-    </div>
-    <nav class="ftr-links">
-      <a href="https://mycareerpath.in/" data-theme="home" style="--dot:#335c67">Home</a>
-      <a href="https://mycareerpath.in/explore" data-theme="profession" style="--dot:#fff3b0">Profession</a>
-      <a href="https://mycareerpath.in/exams" data-theme="exams" style="--dot:#fe7f2d">Exams</a>
-      <a href="https://mycareerpath.in/universities" data-theme="universities" style="--dot:#540b0e">Universities</a>
-      <a href="https://mycareerpath.in/freelance/" data-theme="freelance" style="--dot:#ad2831">Freelance</a>
-      <a href="https://mycareerpath.in/govt-jobs" data-theme="govt" style="--dot:#bc6c25">Govt Jobs</a>
-      <a href="https://mycareerpath.in/about" data-theme="about" style="--dot:#111d13">About</a>
-      <a href="#about">Meet the builder</a>
-      <a href="#terms">Terms &amp; Conditions</a>
-      <a href="https://mycareerpath.in/sitemap-index.xml">Sitemap</a>
-    </nav>
-  </div>
-  <div class="wrap ftr-legal">
-    <span>© 2026 mycareerpath.in</span>
-    <span>All figures indicative — confirm on official sources.</span>
-  </div>
-</footer>
-
-<!-- AUTH MODAL -->
-<div class="modal" id="authModal" hidden>
-  <div class="modal-card">
-    <button class="close" onclick="closeAuth()" aria-label="Close">×</button>
-    <h3 id="authTitle">Welcome back</h3>
-    <p id="authSub">Log in to save your career path.</p>
-
-    <div class="tabs">
-      <button id="tabLogin" onclick="setMode('login')">Log in</button>
-      <button id="tabSignup" onclick="setMode('signup')">Sign up</button>
-    </div>
-
-    <button class="sso" onclick="googleAuth()">Continue with Google (Gmail)</button>
-    <button class="sso" onclick="appleAuth()">Continue with Apple (iPhone / iCloud mail)</button>
-
-    <p class="or">— or use email —</p>
-    <input class="field" id="fName" type="text" placeholder="Full name" hidden>
-    <input class="field" id="fEmail" type="email" placeholder="Email address">
-    <input class="field" id="fPass" type="password" placeholder="Password (min 8 characters)">
-    <label class="chk" id="termsRow" hidden>
-      <input type="checkbox" id="fTerms">
-      <span>I agree to the <a href="#terms" onclick="closeAuth()">Terms &amp; Conditions</a>.</span>
-    </label>
-    <button class="btn" id="authSubmit" onclick="emailAuth()">Log in</button>
-    <p class="msg" id="authMsg"></p>
-  </div>
-</div>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>© CareerPath · Built by Aditi Bharimalla · <a href="#terms">Terms &amp; Conditions</a></footer>
+<div id="modal"><div>
+  <h2>Welcome 👋</h2><p>Sign in to save your interests and track your career journey.</p>
+  <button onclick="signIn('google')">🔵 Continue with Gmail / Google</button>
+  <button onclick="signIn('apple')">⚫ Continue with Apple</button>
+  <button onclick="closeModal()" style="border:none;color:#666">Maybe later</button>
+</div></div>
 
 <script>
-/* ================= MOBILE MENU ================= */
-var tg = document.querySelector('.nav-toggle');
-var links = document.querySelector('.nav-links');
-if (tg) tg.addEventListener('click', function(e){ e.stopPropagation(); links.classList.toggle('open'); });
-document.addEventListener('click', function(e){
-  if (links && !links.contains(e.target) && !e.target.closest('.nav-toggle')) links.classList.remove('open');
-});
+/* ============ 1. SUPABASE SETUP ============
+ Replace with your values from Supabase → Project Settings → API.
+ Enable Google and Apple under Authentication → Providers.
+ Add http://127.0.0.1:5500 (Live Server) to Authentication → URL Configuration → Redirect URLs.
 
-/* mark the active menu item now that the menu exists */
-if (window.mcpTheme) window.mcpTheme.refresh();
+ Run this SQL once in Supabase → SQL Editor:
+   create table public.students(
+     id uuid primary key references auth.users on delete cascade,
+     email text, full_name text, provider text,
+     interest text, last_login timestamptz default now());
+   alter table public.students enable row level security;
+   create policy "own row read"  on public.students for select using (auth.uid()=id);
+   create policy "own row write" on public.students for insert with check (auth.uid()=id);
+   create policy "own row edit"  on public.students for update using (auth.uid()=id);
+ You (the owner) see every student in Table Editor. Never put the service_role key in this file.
+*/
+const SB_URL='YOUR_SUPABASE_URL', SB_KEY='YOUR_SUPABASE_ANON_KEY';
+const ready=!SB_URL.startsWith('YOUR');
+const sb=ready?supabase.createClient(SB_URL,SB_KEY):null;
+let user=null;
+async function signIn(p){
+  if(!ready){alert('Add your Supabase URL and anon key in the code first.');return}
+  const {error}=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});
+  if(error)alert(error.message);
+}
+async function signOut(){await sb.auth.signOut();user=null;buildNav()}
+async function saveStudent(u){
+  const m=u.user_metadata||{};
+  await sb.from('students').upsert({id:u.id,email:u.email,full_name:m.full_name||m.name||'',provider:u.app_metadata?.provider||'',last_login:new Date().toISOString()});
+}
+async function saveInterest(v){
+  if(!user){openModal();return}
+  await sb.from('students').update({interest:v}).eq('id',user.id);alert('Saved: '+v);
+}
+if(ready){
+  sb.auth.getSession().then(({data})=>{user=data.session?.user||null;buildNav()});
+  sb.auth.onAuthStateChange((e,s)=>{user=s?.user||null;if(user&&e==='SIGNED_IN')saveStudent(user);buildNav();closeModal()});
+}
+const openModal=()=>modal.classList.add('show'), closeModal=()=>modal.classList.remove('show');
 
-/* ================= POP-UP WHEN CURSOR COMES NEAR ================= */
-(function(){
-  var sel = '.btn,.glass:not(.terms-box),.nav-links a,.ftr-links a,.avatar,.sso,.tabs button,.close,.nav-toggle,.kicker,.logo,.crumb a';
-  var els = [].slice.call(document.querySelectorAll(sel));
-  els.forEach(function(el){ el.classList.add('pop'); });
+/* ============ 2. DATA ============ */
+const L=(t,u)=>`<a class="link" href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
+const P={
+after10:[
+['🔬','Science (PCM / PCB / PCMB)','Leads to engineering, medicine, research, pilot, data science, architecture. Exams later: JEE, NEET, NDA.'],
+['💼','Commerce','Leads to CA, CS, CMA, BBA, economics, banking, finance, analytics, entrepreneurship.'],
+['🎭','Arts / Humanities','Leads to law, civil services, journalism, psychology, design, teaching, languages, social work.'],
+['🛠️','Diploma / Polytechnic','3-year diploma in engineering, pharmacy, IT, design. Can join job early or lateral-enter B.Tech in year 2.'],
+['🔧','ITI trades','Electrician, fitter, welder, COPA, wireman. Quick path to govt and private technical jobs.'],
+['🪖','Early govt options','Agniveer, Railway Group D, state police constable, Gramin Dak Sevak (10th pass roles).'],
+['💻','Skills in parallel','Coding, graphic design, video editing, digital marketing: start freelancing even in school.']],
+science:[
+['🩺','Medicine & Allied','MBBS, BDS, BAMS, BHMS, Nursing, Physiotherapy, Pharmacy (NEET / state CET).'],
+['⚙️','Engineering & Technology','Computer, AI/ML, Electronics, Mechanical, Civil, Aerospace, Biotech (JEE, state CETs).'],
+['🔭','Pure Sciences & Research','B.Sc/BS, then M.Sc and PhD in Physics, Chemistry, Maths, Biology, Environmental science.'],
+['✈️','Defence & Aviation','NDA, Merchant Navy, Commercial Pilot, Air Traffic Control.'],
+['📊','Data & Statistics','B.Sc Statistics / Data Science, actuarial science, analytics.']],
+commerce:[
+['🧾','Chartered Accountancy','CA (ICAI), CS (ICSI), CMA (ICMAI): auditing, tax, corporate finance.'],
+['🏦','Banking & Finance','Bank PO/Clerk (IBPS/SBI), RBI Grade B, investment banking, CFA, FRM.'],
+['📈','Management','BBA, then MBA via CAT/XAT: marketing, HR, operations, consulting.'],
+['📉','Economics & Analytics','BA/BSc Economics, Business Analytics, product & data roles.'],
+['🛍️','Entrepreneurship','Start-ups, e-commerce, family business, digital marketing agencies.']],
+arts:[
+['⚖️','Law','5-year BA LLB via CLAT / AILET: advocate, judge, corporate counsel.'],
+['🏛️','Civil Services','UPSC CSE (IAS/IPS/IFS), state PCS: graduates of any stream can apply.'],
+['📰','Media & Communication','Journalism, mass communication, content, film, PR, podcasting.'],
+['🧠','Psychology & Social Work','BA/MA Psychology, counselling, clinical psychology, NGOs and development.'],
+['🎨','Design & Creative','NID, NIFT, UCEED, architecture (NATA), animation, fashion, UX design.'],
+['🎓','Teaching & Research','B.Ed, CTET/TET, UGC NET for college professor and research.']],
+after12:[
+['🎓','Bachelor\'s degrees','B.Tech, MBBS, BBA, BA, B.Com, B.Sc, B.Des, LLB. Entrance: JEE, NEET, CUET, CLAT, NID, NATA.'],
+['🌍','Study abroad','SAT / ACT + IELTS / TOEFL for US, UK, Canada, Singapore, Europe.'],
+['🪖','Defence','NDA (after 12th), Technical Entry Scheme, Agniveer.'],
+['📜','Govt jobs','SSC CHSL, Railway NTPC, state police, postal assistant, Lab Technician, Staff Nurse (as eligible).'],
+['🏁','Professional courses','CA Foundation, CS Executive, CMA, hotel management (NCHM JEE), Merchant Navy (IMU-CET).'],
+['🚀','Skill-first route','Learn coding, UI/UX, video, marketing and take freelance projects while studying.']],
+ug:[
+['📚','Master\'s (PG)','M.Tech via GATE, MBA via CAT/XAT/CMAT, M.Sc via CUET-PG/IIT JAM, LLM via CLAT-PG.'],
+['🏛️','UPSC & SSC','UPSC CSE, CAPF, SSC CGL, RBI Grade B, bank PO, state PSC.'],
+['🏢','Campus placements','Software, consulting, core engineering, finance, analytics and PSU jobs through GATE.'],
+['🔬','Research track','UGC NET / CSIR NET JRF leading to PhD and professorship.'],
+['🧑‍💻','Start up / Freelance','Product, services, content or consulting business with your own clients.'],
+['✈️','Abroad','GRE / GMAT / IELTS for MS and MBA abroad.']],
+pg:[
+['🔬','PhD & Research','Fellowships (JRF, PMRF), scientist roles at ISRO, DRDO, CSIR, universities.'],
+['👩‍🏫','Professor','UGC NET + PhD for assistant professor in universities and colleges.'],
+['🏭','Leadership roles','Manager, senior engineer, data scientist, product manager, consultant.'],
+['🏛️','Senior govt posts','UPSC, PSU officer, RBI/SEBI/NABARD Grade A/B, scientist posts.'],
+['💡','Entrepreneur','Deep-tech, research-led start ups, consulting.']],
+ai:[
+['🤖','AI / ML Engineer','Build and deploy models. Learn Python, maths, deep learning. Start after 12th with B.Tech/B.Sc.'],
+['📊','Data & Product Analyst','Turn data into decisions with SQL, Excel, BI tools and product thinking.'],
+['✍️','Prompt & AI Workflow Designer','Design AI workflows, automations and agents for businesses.'],
+['🛡️','AI Ethics & Governance','Policy, safety, responsible AI. Fits law, arts, philosophy and social science students.'],
+['🎬','AI-assisted Creators','Video, design, music, writing using AI tools. Taste and storytelling matter most.'],
+['🧬','AI in Healthcare & Agri','Medical imaging, drug discovery, precision farming, climate modelling.'],
+['🔐','Cybersecurity & AI Security','Protect systems and models from attacks.'],
+['🧑‍🏫','AI Educator / Trainer','Teach AI literacy, create courses, coach teams.']]
+};
+const EX=[
+['📝','SAT','Study in US & many global universities after 12th','Run by College Board. Digital SAT, scored out of 1600 (Reading & Writing + Math), taken several times a year at test centres. Many universities are test-optional, so check each one.','https://satsuite.collegeboard.org'],
+['📝','ACT','US admissions (alternative to SAT)','English, Maths, Reading, Science.','https://www.act.org'],
+['🔬','JEE Main / Advanced','Engineering: NITs, IITs','After 12th (PCM). Conducted by NTA and an IIT; counselling via JoSAA.','https://jeemain.nta.nic.in'],
+['🩺','NEET UG','MBBS, BDS, AYUSH, Nursing','After 12th (PCB). Conducted by NTA.','https://neet.nta.nic.in'],
+['🎓','CUET UG / PG','Central universities (DU, BHU, JNU...)','Common entrance for UG and PG admissions.','https://cuet.nta.nic.in'],
+['⚖️','CLAT / AILET','Law (NLUs)','5-year integrated law after 12th.','https://consortiumofnlus.ac.in'],
+['🎨','NID / NIFT / UCEED / NATA','Design, fashion, architecture','Design aptitude and drawing-based tests.','https://admissions.nid.edu'],
+['🏫','CTET / State TET','School teaching','Eligibility for govt teachers.','https://ctet.nic.in'],
+['💼','CAT / XAT / CMAT','MBA / PGDM','After graduation; IIMs use CAT.','https://iimcat.ac.in'],
+['🛠️','GATE','M.Tech and PSU jobs','Engineering graduates. Run by an IIT / IISc each year.','https://gate.iitk.ac.in'],
+['🔬','IIT JAM','M.Sc at IITs','Pure science postgraduates.','https://jam.iitb.ac.in'],
+['🧑‍🏫','UGC NET / CSIR NET','Assistant Professor, JRF','Check NTA for dates.','https://ugcnet.nta.nic.in'],
+['🏛️','UPSC CSE / NDA / CDS / CAPF','IAS, IPS, IFS, defence','Apply on the official UPSC site.','https://upsc.gov.in'],
+['🧾','SSC CGL / CHSL / MTS','Central govt jobs','Apply via Staff Selection Commission.','https://ssc.gov.in'],
+['🚆','RRB NTPC / Group D / ALP','Railways','Apply through regional RRBs.','https://indianrailways.gov.in'],
+['🏦','IBPS / SBI / RBI','Banking','PO, Clerk, RRB, Grade B.','https://ibps.in'],
+['🧮','CA / CS / CMA','Professional accounting and law','Foundation after 12th.','https://icai.org'],
+['🌍','IELTS / TOEFL','English proficiency for abroad','Needed for most overseas admissions.','https://ielts.org'],
+['🌍','GRE / GMAT','MS and MBA abroad','After UG.','https://www.ets.org/gre']];
+/* Format: "Name|website-domain". Add more lines to grow any group. */
+const UNI_RAW={
+'IITs':`IIT Bombay|iitb.ac.in
+IIT Delhi|home.iitd.ac.in
+IIT Kanpur|iitk.ac.in
+IIT Madras|iitm.ac.in
+IIT Kharagpur|iitkgp.ac.in
+IIT Roorkee|iitr.ac.in
+IIT Guwahati|iitg.ac.in
+IIT Hyderabad|iith.ac.in
+IIT (BHU) Varanasi|iitbhu.ac.in
+IIT (ISM) Dhanbad|iitism.ac.in
+IIT Gandhinagar|iitgn.ac.in
+IIT Patna|iitp.ac.in
+IIT Mandi|iitmandi.ac.in
+IIT Jodhpur|iitj.ac.in
+IIT Ropar|iitrpr.ac.in
+IIT Bhubaneswar|iitbbs.ac.in
+IIT Indore|iiti.ac.in
+IIT Tirupati|iittp.ac.in
+IIT Dharwad|iitdh.ac.in
+IIT Jammu|iitjammu.ac.in
+IIT Palakkad|iitpkd.ac.in
+IIT Bhilai|iitbhilai.ac.in
+IIT Goa|iitgoa.ac.in`,
+'NITs & IIITs':`NIT Trichy|nitt.edu
+NIT Surathkal|nitk.ac.in
+NIT Warangal|nitw.ac.in
+NIT Rourkela|nitrkl.ac.in
+MNIT Jaipur|mnit.ac.in
+VNIT Nagpur|vnit.ac.in
+NIT Calicut|nitc.ac.in
+NIT Durgapur|nitdgp.ac.in
+NIT Jamshedpur|nitjsr.ac.in
+NIT Kurukshetra|nitkkr.ac.in
+NIT Patna|nitp.ac.in
+NIT Raipur|nitrr.ac.in
+NIT Silchar|nits.ac.in
+NIT Srinagar|nitsri.ac.in
+NIT Hamirpur|nith.ac.in
+NIT Jalandhar|nitj.ac.in
+MNNIT Allahabad|mnnit.ac.in
+MANIT Bhopal|manit.ac.in
+NIT Goa|nitgoa.ac.in
+NIT Delhi|nitdelhi.ac.in
+IIIT Hyderabad|iiit.ac.in
+IIIT Delhi|iiitd.ac.in
+IIIT Bangalore|iiitb.ac.in
+IIIT Allahabad|iiita.ac.in
+IIIT Gwalior|iiitm.ac.in`,
+'Engineering & Technology':`IISc Bangalore|iisc.ac.in
+IIEST Shibpur|iiests.ac.in
+BITS Pilani|bits-pilani.ac.in
+DTU Delhi|dtu.ac.in
+NSUT Delhi|nsut.ac.in
+Jadavpur University|jadavpuruniversity.in
+Anna University|annauniv.edu
+COEP Technological University|coep.org.in
+VJTI Mumbai|vjti.ac.in
+ICT Mumbai|ictmumbai.edu.in
+Punjab Engineering College|pec.ac.in
+BIT Mesra|bitmesra.ac.in
+VIT Vellore|vit.ac.in
+SRM Institute|srmist.edu.in
+Thapar Institute|thapar.edu
+Amrita Vishwa Vidyapeetham|amrita.edu
+Manipal Institute of Technology|manipal.edu
+SASTRA University|sastra.edu
+PSG College of Technology|psgtech.edu
+College of Engineering Guindy|ceg.annauniv.edu
+IIST Thiruvananthapuram|iist.ac.in
+IIITDM Kancheepuram|iiitdm.ac.in
+Aligarh Muslim Univ. (Engg.)|amu.ac.in
+Jamia Millia Islamia|jmi.ac.in
+UPES Dehradun|upes.ac.in
+LNMIIT Jaipur|lnmiit.ac.in
+DA-IICT Gandhinagar|daiict.ac.in
+Nirma University|nirmauni.ac.in
+KIIT Bhubaneswar|kiit.ac.in`,
+'Pure Science & Research':`IISER Pune|iiserpune.ac.in
+IISER Bhopal|iiserb.ac.in
+IISER Kolkata|iiserkol.ac.in
+IISER Mohali|iisermohali.ac.in
+IISER Thiruvananthapuram|iisertvm.ac.in
+IISER Berhampur|iiserbpr.ac.in
+IISER Tirupati|iisertirupati.ac.in
+NISER Bhubaneswar|niser.ac.in
+Indian Statistical Institute|isical.ac.in
+TIFR Mumbai|tifr.res.in
+Raman Research Institute|rri.res.in
+JNCASR Bengaluru|jncasr.ac.in
+Chennai Mathematical Institute|cmi.ac.in
+IMSc Chennai|imsc.res.in
+ISRO|isro.gov.in
+DRDO|drdo.gov.in
+CSIR|csir.res.in
+ICMR|icmr.gov.in
+Bose Institute|jcbose.ac.in
+IUCAA Pune|iucaa.in`,
+'Medical, Dental & Allied Health':`AIIMS Delhi|aiims.edu
+AIIMS Jodhpur|aiimsjodhpur.edu.in
+AIIMS Rishikesh|aiimsrishikesh.edu.in
+AIIMS Bhopal|aiimsbhopal.edu.in
+AIIMS Patna|aiimspatna.edu.in
+AIIMS Bhubaneswar|aiimsbhubaneswar.nic.in
+AIIMS Raipur|aiimsraipur.edu.in
+AIIMS Nagpur|aiimsnagpur.edu.in
+JIPMER Puducherry|jipmer.edu.in
+PGIMER Chandigarh|pgimer.edu.in
+CMC Vellore|cmch-vellore.edu
+AFMC Pune|afmc.nic.in
+Maulana Azad Medical College|mamc.ac.in
+Lady Hardinge Medical College|lhmc-hosp.gov.in
+KGMU Lucknow|kgmu.org
+Seth GS Medical College & KEM|kem.edu
+NIMHANS Bengaluru|nimhans.ac.in
+SGPGI Lucknow|sgpgi.ac.in
+Tata Memorial Centre|tmc.gov.in
+St John's Medical College|stjohns.in
+Kasturba Medical College, Manipal|manipal.edu
+MUHS Nashik|muhs.ac.in
+RGUHS Bengaluru|rguhs.ac.in
+Tamil Nadu Dr MGR Medical Univ.|tnmgrmu.ac.in
+Jamia Hamdard|jamiahamdard.edu
+NIPER Mohali (Pharmacy)|niper.ac.in
+Maulana Azad Inst. of Dental Sciences|maids.ac.in
+AIIA Delhi (Ayurveda)|aiia.gov.in
+National Medical Commission|nmc.org.in
+Pharmacy Council of India|pci.nic.in
+Indian Nursing Council|indiannursingcouncil.org`,
+'Law':`NLSIU Bangalore|nls.ac.in
+NLU Delhi|nludelhi.ac.in
+NALSAR Hyderabad|nalsar.ac.in
+NLIU Bhopal|nliu.ac.in
+NLU Jodhpur|nlujodhpur.ac.in
+NUJS Kolkata|nujs.edu
+GNLU Gandhinagar|gnlu.ac.in
+RMLNLU Lucknow|rmlnlu.ac.in
+HNLU Raipur|hnlu.ac.in
+NLUO Odisha|nluo.ac.in
+NUALS Kochi|nuals.ac.in
+NLU Assam|nluassam.ac.in
+CNLU Patna|cnlu.ac.in
+DSNLU Visakhapatnam|dsnlu.ac.in
+MNLU Mumbai|mnlumumbai.edu.in
+TNNLU Tiruchirappalli|tnnlu.ac.in
+RGNUL Patiala|rgnul.ac.in
+Faculty of Law, Delhi University|law.du.ac.in
+Jindal Global Law School|jgu.edu.in
+Symbiosis Law School|symlaw.ac.in
+Consortium of NLUs (CLAT)|consortiumofnlus.ac.in
+Bar Council of India|barcouncilofindia.org`,
+'Management & Commerce':`IIM Ahmedabad|iima.ac.in
+IIM Bangalore|iimb.ac.in
+IIM Calcutta|iimcal.ac.in
+IIM Lucknow|iiml.ac.in
+IIM Kozhikode|iimk.ac.in
+IIM Indore|iimidr.ac.in
+IIM Raipur|iimraipur.ac.in
+IIM Ranchi|iimranchi.ac.in
+IIM Rohtak|iimrohtak.ac.in
+IIM Trichy|iimtrichy.ac.in
+IIM Udaipur|iimu.ac.in
+IIM Visakhapatnam|iimv.ac.in
+IIM Nagpur|iimnagpur.ac.in
+IIM Amritsar|iimamritsar.ac.in
+IIM Bodh Gaya|iimbg.ac.in
+IIM Jammu|iimj.ac.in
+IIM Sirmaur|iimsirmaur.ac.in
+IIM Sambalpur|iimsambalpur.ac.in
+IIM Shillong|iimshillong.ac.in
+FMS Delhi|fms.edu
+XLRI Jamshedpur|xlri.ac.in
+ISB Hyderabad|isb.edu
+SPJIMR Mumbai|spjimr.org
+MDI Gurgaon|mdi.ac.in
+IMT Ghaziabad|imt.edu
+NMIMS Mumbai|nmims.edu
+SIBM Pune|sibmpune.edu.in
+JBIMS Mumbai|jbims.edu
+IIFT Delhi|iift.ac.in
+XIMB Bhubaneswar|xim.edu.in
+IRMA Anand|irma.ac.in
+NITIE Mumbai|nitie.ac.in
+Shri Ram College of Commerce|srcc.edu
+Hindu College, DU|hinducollege.org
+Hansraj College, DU|hansrajcollege.ac.in
+Sydenham College, Mumbai|sydenham.edu.in
+HR College of Commerce|hrcollege.edu
+ICAI (CA)|icai.org
+ICSI (CS)|icsi.edu
+ICMAI (CMA)|icmai.in
+IBPS|ibps.in`,
+'Design, Architecture & Media':`NID Ahmedabad|nid.edu
+NIFT|nift.ac.in
+IDC School of Design, IIT Bombay|idc.iitb.ac.in
+School of Planning & Architecture, Delhi|spa.ac.in
+CEPT University|cept.ac.in
+FTII Pune|ftii.ac.in
+SRFTI Kolkata|srfti.ac.in
+IIMC (Mass Communication)|iimc.gov.in
+Pearl Academy|pearlacademy.com
+Whistling Woods International|whistlingwoods.net
+MIT Institute of Design|mitid.edu.in
+Symbiosis Institute of Design|sid.edu.in
+Council of Architecture|coa.gov.in`,
+'Agriculture, Veterinary & Environment':`IARI Delhi|iari.res.in
+ICAR|icar.org.in
+PAU Ludhiana|pau.edu
+GBPUAT Pantnagar|gbpuat.ac.in
+TNAU Coimbatore|tnau.ac.in
+UAS Bengaluru|uasbangalore.edu.in
+MPKV Rahuri|mpkv.ac.in
+CCS HAU Hisar|hau.ac.in
+ANGRAU Guntur|angrau.ac.in
+Kerala Agricultural University|kau.in
+Assam Agricultural University|aau.ac.in
+Dr PDKV Akola|pdkv.ac.in
+IVRI Izatnagar|ivri.nic.in
+NDRI Karnal|ndri.res.in
+CIFE Mumbai|cife.edu.in
+IIFM Bhopal|iifm.ac.in
+Forest Research Institute Dehradun|fri.icfre.gov.in
+Wildlife Institute of India|wii.gov.in
+TERI School of Advanced Studies|teriin.org
+Veterinary Council of India|vci.nic.in`,
+'Central & State Universities (Arts, Science, Humanities)':`Delhi University|du.ac.in
+JNU Delhi|jnu.ac.in
+Banaras Hindu University|bhu.ac.in
+Aligarh Muslim University|amu.ac.in
+Jamia Millia Islamia|jmi.ac.in
+University of Hyderabad|uohyd.ac.in
+Visva-Bharati|visvabharati.ac.in
+University of Allahabad|allduniv.ac.in
+Ambedkar University Delhi|aud.ac.in
+University of Mumbai|mu.ac.in
+SPPU Pune|unipune.ac.in
+University of Calcutta|caluniv.ac.in
+Presidency University Kolkata|presiuniv.ac.in
+University of Madras|unom.ac.in
+Osmania University|osmania.ac.in
+Panjab University|puchd.ac.in
+Gujarat University|gujaratuniversity.ac.in
+MS University Baroda|msubaroda.ac.in
+Bangalore University|bangaloreuniversity.ac.in
+University of Mysore|uni-mysore.ac.in
+University of Kerala|keralauniversity.ac.in
+Mahatma Gandhi University, Kerala|mgu.ac.in
+University of Calicut|uoc.ac.in
+University of Lucknow|lkouniv.ac.in
+University of Rajasthan|uniraj.ac.in
+Tata Institute of Social Sciences|tiss.edu
+IGNOU (Open University)|ignou.ac.in
+Ashoka University|ashoka.edu.in
+Azim Premji University|apu.edu.in
+Shiv Nadar University|snu.edu.in
+Krea University|krea.edu.in
+FLAME University|flame.edu.in
+Christ University Bengaluru|christuniversity.in
+Symbiosis International|siu.edu.in
+Manipal Academy|manipal.edu
+St. Stephen's College Delhi|ststephens.edu
+Lady Shri Ram College|lsr.edu.in
+Miranda House|mirandahouse.ac.in
+Ramjas College|ramjascollege.in
+Loyola College Chennai|loyolacollege.edu
+Madras Christian College|mcc.edu.in
+St. Xavier's College Mumbai|xaviers.edu
+St. Xavier's College Kolkata|sxccal.edu
+Fergusson College Pune|fergusson.edu
+Mount Carmel College Bengaluru|mountcarmelcollege.ac.in`,
+'Education, Sports, Defence & Aviation':`NCERT|ncert.nic.in
+NIEPA|niepa.ac.in
+Regional Institute of Education|rie.gov.in
+NCTE|ncte.gov.in
+LNIPE Gwalior (Sports)|lnipe.edu.in
+Netaji Subhas National Institute of Sports|nsnis.org
+National Defence Academy|nda.nic.in
+Indian Military Academy|joinindianarmy.nic.in
+Indian Maritime University|imu.edu.in
+IGRUA (Pilot training)|igrua.gov.in
+Airports Authority of India|aai.aero
+DGCA|dgca.gov.in
+NCHM (Hotel Management)|nchm.nic.in
+IHM Mumbai|ihmctan.edu`,
+'Skills, ITI & Vocational':`Skill India|skillindia.gov.in
+DGT (ITI directorate)|dgt.gov.in
+NSTI|nsti.gov.in
+NCVET|ncvet.gov.in
+National Apprenticeship Training Scheme|apprenticeshipindia.gov.in
+NIOS|nios.ac.in`,
+'Abroad':`MIT|mit.edu
+Stanford|stanford.edu
+Harvard|harvard.edu
+Princeton|princeton.edu
+Yale|yale.edu
+Caltech|caltech.edu
+Columbia|columbia.edu
+University of Chicago|uchicago.edu
+UC Berkeley|berkeley.edu
+UCLA|ucla.edu
+Cornell|cornell.edu
+Carnegie Mellon|cmu.edu
+Georgia Tech|gatech.edu
+University of Michigan|umich.edu
+NYU|nyu.edu
+Oxford|ox.ac.uk
+Cambridge|cam.ac.uk
+Imperial College London|imperial.ac.uk
+UCL|ucl.ac.uk
+LSE|lse.ac.uk
+King's College London|kcl.ac.uk
+University of Edinburgh|ed.ac.uk
+University of Manchester|manchester.ac.uk
+University of Toronto|utoronto.ca
+McGill|mcgill.ca
+UBC|ubc.ca
+University of Waterloo|uwaterloo.ca
+University of Melbourne|unimelb.edu.au
+University of Sydney|sydney.edu.au
+ANU|anu.edu.au
+NUS Singapore|nus.edu.sg
+NTU Singapore|ntu.edu.sg
+ETH Zurich|ethz.ch
+EPFL|epfl.ch
+TU Munich|tum.de
+LMU Munich|lmu.de
+Heidelberg University|uni-heidelberg.de
+TU Delft|tudelft.nl
+University of Amsterdam|uva.nl
+University of Tokyo|u-tokyo.ac.jp
+Tsinghua University|tsinghua.edu.cn
+Peking University|pku.edu.cn
+HKU|hku.hk
+KAIST|kaist.ac.kr`};
+const UNI=Object.fromEntries(Object.entries(UNI_RAW).map(([k,v])=>[k,v.split('\n').map(r=>{const[n,d]=r.split('|');return[n,'https://'+d.trim()]})]));
+const UNI_TOTAL=Object.values(UNI).reduce((a,b)=>a+b.length,0);
+const PORTALS=[['UG applications','CUET','https://cuet.nta.nic.in'],['UG applications','JoSAA (IIT/NIT)','https://josaa.nic.in'],['UG applications','Common App (abroad)','https://commonapp.org'],['PG applications','CAT','https://iimcat.ac.in'],['PG applications','UCAS (UK)','https://ucas.com'],['Others','UGC','https://ugc.gov.in'],['Others','NIRF rankings','https://nirfindia.org'],['Others','NTA','https://nta.ac.in']];
+const SCH=[
+['After 10th','National Scholarship Portal','Central and state scholarships for school and college.','https://scholarships.gov.in'],
+['After 10th','NTSE / state talent search','Talent scholarship for Class 10 students. Check current status.','https://ncert.nic.in'],
+['After 12th','INSPIRE-SHE','For top science students in B.Sc / Integrated M.Sc.','https://online-inspire.gov.in'],
+['After 12th','Central Sector Scholarship','For Class 12 toppers entering college.','https://scholarships.gov.in'],
+['UG','Aditya Birla Scholarships','For students at top institutes (IIT, IIM, BITS, law).','https://adityabirlascholars.net'],
+['UG','Reliance Foundation UG','Merit and need-based aid.','https://scholarships.reliancefoundation.org'],
+['UG','AICTE Pragati / Saksham','For girl students and differently-abled students in AICTE colleges.','https://aicte-india.org'],
+['PG','AICTE PG (GATE) scholarship','Monthly aid for M.Tech/M.Pharm admitted via GATE.','https://aicte-india.org'],
+['PG','UGC Indira Gandhi PG for single girl child','Aid for PG studies.','https://ugc.gov.in'],
+['PhD','UGC-NET JRF / CSIR-NET JRF','Fellowship during PhD.','https://csirnet.nta.ac.in'],
+['PhD','PMRF','Prime Minister\'s Research Fellowship for PhD at top institutes.','https://pmrf.in'],
+['PhD','ICSSR fellowships','Social science doctoral research.','https://icssr.org'],
+['Abroad','Fulbright-Nehru','Study or research in the USA.','https://usief.org.in'],
+['Abroad','Chevening','Master\'s in the UK.','https://chevening.org'],
+['Abroad','DAAD','Study in Germany.','https://daad.de'],
+['Abroad','Inlaks Shivdasani','Postgraduate study abroad.','https://inlaksfoundation.org']];
+const FREE=[
+['💻','Web & App Development','Build sites and apps. HTML, JS, React, Python.'],
+['📊','Data Analysis & Dashboards','SQL, Excel, Power BI, Python for small businesses.'],
+['🎨','Graphic & UI/UX Design','Logos, social media, app screens (Figma, Canva).'],
+['🎬','Video Editing & Animation','Reels, YouTube, ads.'],
+['✍️','Content & Copywriting','Blogs, scripts, newsletters in any language.'],
+['📣','Digital Marketing & SEO','Ads, social media, search ranking.'],
+['🌐','Translation & Voice-over','Hindi, Marathi, English and foreign languages.'],
+['🧑‍🏫','Online Tutoring','Maths, science, languages, coding.'],
+['🤖','AI Automation & Prompting','Chatbots, workflows, AI content pipelines.'],
+['📷','Photography','Events, products, stock photos.']];
+const PLAT=[['Upwork','https://upwork.com'],['Fiverr','https://fiverr.com'],['Freelancer','https://freelancer.com'],['Internshala','https://internshala.com'],['Toptal','https://toptal.com'],['99designs','https://99designs.com'],['PeoplePerHour','https://peopleperhour.com']];
+/* Compact list: Name|Category|Exam. Paste the rest of your 342 careers here in the same format. */
+const GOV=`Agniveer|Civil & Uniformed|10th/12th + rally
+Air Force Officer|Defence|AFCAT/NDA
+Army Officer|Defence|NDA+SSB
+Navy Officer|Defence|AFCAT/NDA
+CDS Officer|Defence|CDS
+CAPF Assistant Commandant|Defence|UPSC CAPF
+Coast Guard Officer|Defence|CG entry
+IAS Officer|Civil Services|UPSC CSE
+IPS Officer|Civil Services|UPSC CSE
+IFS (Foreign) Officer|Civil Services|UPSC CSE
+IFS (Forest) Officer|Civil Services|UPSC IFoS
+State Civil Servant|Civil Services|State PCS
+Tehsildar (Revenue)|Civil Services|State
+Police Constable|Civil & Uniformed|State Police
+Sub-Inspector (State)|Civil & Uniformed|State Police
+SSC CPO (SI)|Civil & Uniformed|SSC CPO
+SSC CGL Officer|Government|SSC CGL
+SSC CHSL Clerk|Government|SSC CHSL
+SSC MTS|Government|SSC MTS
+SSC Stenographer|Government|SSC Steno
+Income Tax Officer|Finance|SSC CGL
+Customs Officer|Finance|SSC CGL
+GST Officer|Finance|SSC CGL
+RBI Grade B|Finance|RBI Grade B
+SBI PO|Finance|SBI PO
+SBI Clerk|Finance|SBI Clerk
+Public Sector Bank PO|Finance|IBPS PO
+Public Sector Bank Clerk|Finance|IBPS Clerk
+RRB Bank PO|Finance|RRB PO
+NABARD Officer|Finance|NABARD
+SEBI Officer|Finance|SEBI
+EPFO Officer|Finance|EPFO
+Railway Group D|Railways|RRB Group D
+Railway ALP|Railways|RRB ALP
+Railway Junior Engineer|Railways|RRB JE
+Railway ASM|Railways|RRB NTPC
+Railway Goods Guard|Railways|RRB
+UPSC ESE (Engineering)|Engineering|UPSC ESE
+BHEL Engineer|Engineering PSU|GATE PSU
+NTPC Engineer|Engineering PSU|GATE PSU
+ONGC Officer|Engineering PSU|GATE PSU
+IOCL Officer|Engineering PSU|GATE PSU
+HAL Engineer|Engineering PSU|GATE PSU
+BEL Engineer|Engineering PSU|GATE PSU
+SAIL Engineer|Engineering PSU|GATE PSU
+DMRC Engineer|Engineering|DMRC
+Doctor (Physician)|Medical|NEET UG
+Dentist|Medical|NEET UG
+Ayurvedic Doctor|Medical|NEET UG
+Staff Nurse|Medical|NEET/State nursing
+Pharmacist|Medical|State CET
+UPSC CMS (Medical)|Medical|UPSC CMS
+Veterinary Surgeon|Medical|State
+Primary Teacher|Education|CTET/State
+School Teacher|Education|CTET/State TET
+PGT Teacher|Education|State TET
+College Professor|Education|UGC NET
+Research Scientist|Research|GATE/NET
+Advocate|Law|CLAT/Institution
+District Judge|Law|State judicial
+Public Prosecutor|Law|State govt
+Patent Examiner|Law|Govt
+Forest Ranger|Agriculture & Environment|State forest
+Agriculture Officer|Agriculture & Environment|ICAR/State
+Geologist|Agriculture & Environment|GATE
+Meteorologist|Agriculture & Environment|GATE
+Gramin Dak Sevak|Government|GDS
+Postal MTS|Government|Dept
+Electrician|Skilled|ITI
+Fitter|Skilled|ITI
+Welder|Skilled|ITI
+Data Entry Operator|Skilled|Govt typing
+Lineman|Skilled|State power
+Block Development Officer|Civil & Uniformed|State
+Patwari (Land Record)|Civil & Uniformed|State
+Sarpanch|Civil & Uniformed|Panchayat election
+Member of Parliament|Civil & Uniformed|National election`.split('\n').map(r=>r.split('|'));
 
-  var canHover = window.matchMedia('(hover: hover)').matches;
-  var reduce   = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!canHover || reduce) return;
+/* ============ EXPLORE BY CATEGORY: 18 fields ============ */
+const CATS=[['⚙️','Engineering & Technology'],['🩺','Medical & Allied Health'],['🎨','Design & Creative'],['🔧','Skilled & Vocational'],['💼','Commerce & Finance'],['🌱','Agriculture & Environment'],['📚','Education & Research'],['🎙️','Media & Communication'],['🏛️','Civil & Uniformed Services'],['📈','Management & Entrepreneurship'],['🏅','Sports & Performing Arts'],['🏢','Government & Public'],['⚖️','Law & Governance'],['✈️','Aviation'],['🪖','Defence & Uniformed Services'],['🚆','Railway'],['🤝','Social & Public Service'],['🧑‍🏫','Training & Coaching']];
+const slug=s=>s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+/* Format: categoryIndex | exam / entry | name, name, name. Add more lines to grow any field. */
+const DATA=`0|JEE/Govt|Aerospace Engineer,Electronics Engineer,Civil Engineer,Chemical Engineer,Electrical Engineer,Mechanical Engineer
+0|JEE|Aerospace Designer,Automobile Engineer,Robotics Engineer
+0|GATE PSU|Mazagon Dock Engineer,Industrial Engineer,TCIL Engineer,Biomedical Engineer,Textile Engineer,Polymer Engineer,IOCL Officer,Environmental Engineer,NTPC Engineer,CIL Mining Engineer,Civil Engineer (PSU),Production Engineer,Mining Engineer,BEL Engineer,Mechanical Engineer (PSU),SAIL Engineer,HAL Engineer,WAPCOS Engineer,BHEL Engineer,ONGC Officer,Electrical Engineer (PSU),Petroleum Engineer,Ceramic Engineer,NHPC Engineer,Instrumentation Engineer,Coal India MT,Plastics Engineer,Metallurgical Engineer,POWERGRID Engineer,GAIL Engineer,Chemical Engineer (PSU)
+0|Portfolio|Shopify Developer,Full Stack Developer,Laravel Developer,Flutter Developer,WordPress Developer,React Developer,iOS Developer,Mobile App Developer,Frontend Developer,Android Developer,Web Developer
+0|Institution|Data Scientist,SQL Developer,ML Engineer,Data Architect,MLOps Engineer,Python Developer,Embedded Engineer,Automation Tester,AI Engineer,DevOps Engineer,ETL Developer,Business Intelligence Engineer,Cryptography Engineer,Data Engineer,IoT Engineer,QA/Tester,Performance Tester,Java Developer,Backend Developer,Safety Engineer,Land Surveyor,Game Developer,AR/VR Developer,Quantity Surveyor,ERP Consultant
+0|CEH/CompTIA|Cybersecurity Analyst
+0|CCNA|Network Engineer
+0|CompTIA|SOC Analyst
+0|CEH|Security Auditor
+0|CEH/OSCP|Penetration Tester
+0|self|Prompt Engineer,Blockchain Developer
+0|NA|Threat Hunter,Game Tester,Game QA Tester,Production Manager,R&D Manager,Civil Site Supervisor,Plant Manager,Game Modder,Quality Manager,IT Forensics
+0|ICAR|Food Process Engineer
+0|RRB|Railway Goods Guard,Railway Traffic Apprentice
+0|RRB NTPC|Railway ASM,Railway Commercial Clerk
+0|RRB JE|Railway Junior Engineer
+0|RRB ALP|Railway ALP
+0|RRB Group D|Railway Group D
+0|SAP cert|SAP Consultant
+0|cert|Salesforce Developer
+0|AWS/Azure|Cloud Engineer
+0|IMU|Marine Engineer (PSU)
+0|UPSC ESE|IRSE Railway Engineer,Railway Traffic Service,UPSC ESE (Engineering)
+0|DMRC|DMRC Engineer
+0|ITI|Draughtsman Mechanical,Draughtsman Civil,Surveyor (ITI)
+0|BTech|CAD Drafter
+0|GATE|Biotech Engineer
+0|Industry-hire|Software Engineer
+0|State power|State Power Engineer
+0|State ESE|State Engineering Service
+1|NEET UG|Psychiatrist,Homeopathic Doctor,Emergency Physician,Neuro Surgeon,Orthodontist,Oncologist,Pulmonologist,Family Medicine Physician,Lab Pathologist,Pediatrician,Neurologist,Ayurvedic Doctor,Gynecologist,Doctor (Physician),Histopathologist,Dentist,Cardiologist,Orthopedic Surgeon,Nuclear Medicine Physician,Ophthalmologist,General Surgeon,Oral & Maxillofacial Surgeon,Plastic Surgeon,Anesthesiologist,Dermatologist,Unani Doctor,Cardiac Surgeon,Community Medicine Officer,Clinical Pharmacologist,Urologist,Palliative Care Physician,Cytopathologist,Radiologist,Pediatric Surgeon,ENT Specialist,Sports Medicine Physician
+1|GATE|Cytogeneticist,Biochemist,Immunologist,Virologist,Parasitologist,Epidemiologist,Genetic Counselor
+1|Institution|Counsellor,Radiographer,Audiologist,Sanitary Inspector,Sports Nutritionist,Paramedic/EMT,Clinical Research Associate,MRI/CT Technician,Speech Therapist,Prosthetist & Orthotist,Medical Lab Scientist,Occupational Therapist,Operation Theatre Technician,Hospital Administrator,Optometrist,Dialysis Technician,Medical Records Officer,Public Health Officer
+1|State|State Health Officer,Zoo Veterinarian,Veterinary Surgeon,State Veterinary Officer,Health Inspector
+1|State CET|Pharmacist
+1|AU/VCI entrance|Veterinary Doctor
+1|NIP/Institution|Clinical Psychologist
+1|Naturopathy council|Naturopath
+1|NEET/State nursing|Staff Nurse
+1|State nursing|Critical Care Nurse,Pediatric Nurse
+1|MSc/Nutrition council|Nutritionist/Dietitian
+1|MHCET/Institution|Physiotherapist
+1|UPSC CMS|UPSC CMS (Medical)
+1|RRB|Railway Chief Medical
+2|B.Arch|Architect,Landscape Architect
+2|GATE|Cartographer,Conservation Architect,Heritage Architect,Landscape Manager,Town Planner,Urban Planner
+2|Portfolio|UX / UI Designer,Graphic Designer,Animator,Illustrator,Motion Graphics Designer
+2|NIFT / Portfolio|Fashion Designer
+2|NID / UCEED|Product Designer,Interior Designer
+3|ITI|COPA (Computer Op),Electrician,Electronics Mechanic,Fitter,Lab Assistant (ITI),Machinist,Turner,Welder,Wireman
+3|Govt typing|Data Entry Operator
+3|Institution|Lab Technician,X-Ray Technician
+3|State power|Lineman
+4|IBPS/SBI|Bank Clerk,Bank PO
+4|IBPS PO|Public Sector Bank PO
+4|IBPS Clerk|Public Sector Bank Clerk
+4|SBI PO|SBI PO
+4|SBI Clerk|SBI Clerk
+4|RRB PO|RRB Bank PO
+4|RRB Clerk|RRB Bank Clerk
+4|RBI Grade B|RBI Grade B
+4|SSC CGL|Customs Officer,GST Officer,Income Tax Officer
+4|SSC|Govt Auditor (CAG)
+4|ICAI|Chartered Accountant
+4|ICSI|Company Secretary (PSU)
+4|ICMAI|Cost Accountant (PSU)
+4|State coop|Cooperative Bank Officer,Urban Coop Bank Clerk
+4|Govt|Economic Officer,Statistical Officer
+4|GATE/NET|Economist
+4|EPFO|EPFO Officer
+4|NABARD|NABARD Officer
+4|SEBI|SEBI Officer
+4|India Post|India Post Payments Bank
+4|State|Tax Officer (State)
+4|UPSC|UPSC ISS (Statistical)
+5|GATE|Agricultural Economist,Climate Scientist,Conservation Biologist,Geologist,Geophysicist,Meteorologist,Oceanographer,Plant Breeder,Seed Technologist,Soil Scientist
+5|ICAR|Agronomist,Dairy Technologist,Fisheries Scientist,Food Technologist,Horticulturist
+5|State|Agricultural Extension Officer,Animal Husbandry Officer,Dairy Development Officer,Fisheries Development Officer,Food Quality Officer,Horticulture Officer,Livestock Development Officer,Poultry Development Officer,Sericulture Officer,State Agriculture Officer,State Fisheries Officer
+5|ITI|Agriculture Mechanic
+5|ICAR/State|Agriculture Officer
+5|State forest|Forest Ranger,Forester,State Forest Guard,Wildlife Warden
+5|Institution|Environmental Scientist,GIS Specialist,Wildlife Biologist
+5|State vet|Veterinary Researcher
+5|UPSC|UPSC Geologist
+6|UGC NET|Anatomy Professor,College Professor,Computer Science Lecturer,Pharmacology Professor,Physiology Professor
+6|GATE|Archaeologist,Biochemist (Research),Biostatistician,Biotechnologist,Epigraphist,Geneticist,Mathematician,Microbiologist,Numismatist,R&D Lab Scientist,Statistician
+6|Institution|Archivist,Art & Craft Teacher,Art Restorer,Bioinformatician,Career Counselor (School),Heritage Conservator,Librarian,Museum Curator,Museum Educator,Music Teacher
+6|CTET|Computer Teacher,Physical Education Teacher
+6|CTET/State|Primary Teacher
+6|CTET/State TET|School Teacher
+6|State TET|PGT Teacher
+6|State|School Counselor,School Librarian,School Principal,Special Educator
+6|GATE/NET|Research Scientist
+6|GATE/Institution|PhD Researcher
+7|Institution|Journalist,Public Relations Officer,Radio Jockey,Film Director
+7|Portfolio|Content Writer,Video Editor,Photographer,Social Media Manager,Podcast Producer
+8|UPSC CSE|IAS Officer,IPS Officer,IFS (Foreign) Officer
+8|UPSC IFoS|IFS (Forest) Officer
+8|State PCS|State Civil Servant
+8|State|Block Development Officer,Civil Defence Volunteer,Excise Inspector,Fire Operator,Lekhpal,Municipal Commissioner,Patwari (Land Record),Prisons/Jail Officer,Revenue Inspector,State Accounts Officer,State Excise Constable,State Panchayat Officer,Sub-Divisional Officer,Tehsildar (Revenue)
+8|State Police|Police Constable,Sub-Inspector (State)
+8|Rally|Home Guard
+8|10th/12th + rally|Agniveer
+8|SSC CPO|SSC CPO (SI)
+8|State Forest|State Forest Officer
+8|National election|Member of Parliament
+8|Panchayat election|Sarpanch
+8|State election|Ward Councillor
+9|CAT/XAT|Manager (General),Product Manager,Marketing Manager,HR Manager,Operations Manager,Management Consultant
+9|Self / Institution|Entrepreneur,Business Analyst
+10|NSNIS|Sports Coach
+10|Trials / Institution|Cricketer,Athlete
+10|Audition / Institution|Actor,Dancer,Musician
+11|Govt|IB/Intelligence Officer,RAW Officer,Vigyan Prasar Scientist
+11|SSC/UPSC|Civilian in CBI/ED
+11|SSC/CSE|Embassy/Consular Roles,Revenue Officer
+11|State|Disaster Management Officer,Election Officer,Telecom Technical Assistant
+11|BSNL|BSNL JTO
+11|GDS|Gramin Dak Sevak,India Post Postman
+11|SSC|India Post Officer,SSC IMD Scientist Assistant
+11|Dept of Telecom|Junior Telecom Officer
+11|Dept|Postal MTS
+11|SSC CGL|SSC CGL Officer
+11|SSC CHSL|SSC CHSL Clerk
+11|SSC JHT|SSC Junior Hindi Translator
+11|SSC MTS|SSC MTS
+11|SSC Steno|SSC Stenographer
+11|State exam|State Tax Officer
+11|UPSC|UPSC EPFO/Other
+12|CLAT/Institution|Advocate
+12|Govt|Copyright Officer,Design Patent Examiner,Patent Examiner,Trademark Examiner
+12|State judicial|District Judge,Judicial Magistrate
+12|State|Law Clerk,State Notary
+12|Govt notary|Notary Public
+12|Patent agent exam|Patent Agent
+12|State govt|Public Prosecutor
+13|Institution|Air Traffic Controller,Aircraft Maintenance Engineer,Port Manager,Airport Manager
+13|IMU CET|Marine Engineer
+13|DGCA CPL|Commercial Pilot,Drone Pilot
+13|Airline hiring|Cabin Crew
+14|AFCAT/NDA|Air Force Officer,Navy Officer
+14|NDA+SSB|Army Officer
+14|Rally|Assam Rifles,Sashastra Seema Bal
+14|UPSC CAPF|CAPF Assistant Commandant,CISF Officer,CISF/ITBP Officer,ITBP Officer
+14|CDS|CDS Officer
+14|CG entry|Coast Guard Officer
+14|MNS|Military Nurse
+14|Army rally|Subedar/Naval HA
+14|TA|Territorial Army Officer
+15|RRB ALP|Loco Pilot
+15|RRB NTPC|Ticket Collector,Station Master
+15|RRB JE|Section Engineer
+16|Institution|Social Worker,NGO Programme Officer
+17|Institution|Corporate Trainer,Career Coach`;
+const DEG={'Doctor (Physician)':'MBBS','Dentist':'BDS','Ayurvedic Doctor':'BAMS','Homeopathic Doctor':'BHMS','Unani Doctor':'BUMS'};
+const modeOf=e=>/State|state|election|Panchayat|^Dept|[Rr]ally|GDS|BSNL/.test(e)?'state-wise':/Institution|Portfolio|^NA$|^self$|^Self|cert|CEH|CCNA|CompTIA|AWS|Industry|NSNIS|council|Trials|Audition|hiring|DGCA|^BTech$/.test(e)?'none':e=='GATE'?'pg':/^JEE\/Govt$|MHCET/.test(e)?'mixed':'national';
+const ALL=(()=>{const out=[],seen={};DATA.split('\n').forEach(r=>{const[ci,ex,ns]=r.split('|');ns.split(',').forEach(n=>{n=n.trim();let id=slug(n),k=1;while(seen[ci+'/'+id])id=slug(n)+'-'+(++k);seen[ci+'/'+id]=1;out.push({ci:+ci,cat:CATS[ci][1],name:n,exam:ex,mode:modeOf(ex),id,icon:CATS[ci][0]})})});return out})();
+const MODE={national:'One national exam decides entry, so the syllabus and rules are the same across India.','state-wise':'Each state (or department) runs its own exam or recruitment, so posts, dates and rules differ.',mixed:'More than one route works: a national exam, a state exam, an institute test or direct hiring.',pg:'You need a postgraduate degree (MSc, MTech or MD) first. The exam shown is usually for that PG step.',none:'No single entrance exam is compulsory. Skills, a portfolio, certification and interviews decide.'};
 
-  var RADIUS = 110;
-  var mx = -9999, my = -9999, busy = false;
+/* ============ How-to-get-in templates (one per type of career) ============ */
+const PCB='Science with Physics, Chemistry and Biology (PCB)',PCM='Science with Physics, Chemistry and Maths (PCM)';
+const T={};
+T.ugdoc={st:PCB,sub:['Physics','Chemistry','Biology'],min:'{d} degree',dur:'About 5–5.5 years including internship',sec:'Government and private',
+ intro:'{n} is a primary medical profession. You qualify with a {d} degree, entered through NEET UG.',who:'Curious about the human body, patient with people, and ready for long study.',
+ day:'Examine patients, find the cause of illness, prescribe treatment, counsel families, keep records and work in OPD, wards and emergencies.',
+ jobs:['Medical officer in a government hospital or health centre (state health departments, NHM)','Resident / consultant in a private hospital','Own clinic or practice','Faculty and researcher in a medical college','Public health, WHO / NGO and insurance medical roles','Telemedicine and health-tech startups'],
+ skills:['Empathy','Clear communication','Stamina','Decision-making under pressure','Ethics'],growth:['Intern','Resident / medical officer','Specialist after PG','Consultant or head of department','Hospital director or own practice'],
+ ex:[['NEET UG','Entry to {d}'],['NEET PG / NEET MDS / AIAPGET','Specialisation']],inst:['AIIMS campuses','JIPMER Puducherry','CMC Vellore','Government colleges in your state'],
+ alt:'Try BPT, BSc Nursing, B.Pharm or another allied health course, or re-attempt NEET.',
+ steps:['Class 11–12: take '+PCB+'. NEET sets a minimum percentage; read the current rule on the NTA site.','Class 12 year: register for NEET UG. Your rank decides your seat.','Counselling: MCC handles the All-India quota and central institutes; each state runs counselling for state seats.','Study {d} (about 5–5.5 years with a compulsory internship).','Register with the relevant council and start practice, or apply to hospitals and government health services.','To specialise, take the PG exam: NEET PG for MBBS, NEET MDS for BDS, AIAPGET for AYUSH.']};
+T.spec={...T.ugdoc,min:'MBBS + MD/MS (+ DM/MCh)',dur:'About 8.5 years; 11+ with super-speciality',intro:'{n} is a specialist doctor. The path is MBBS, then a postgraduate degree in the matching specialty.',who:'Can commit to a long training path and enjoys deep expertise in one area.',
+ day:'Diagnose and treat patients in your specialty, run procedures or tests, lead a care team, teach juniors and follow clinical guidelines.',
+ jobs:['Consultant in a government hospital (AIIMS, PGI, state medical colleges)','Specialist in a private or corporate hospital chain','Own clinic or nursing home','Assistant professor in a medical college','Clinical researcher or pharma medical advisor','Fellowships and jobs abroad after exams'],
+ growth:['MBBS','Junior resident (PG)','Senior resident','Consultant','Professor or senior consultant / own hospital'],
+ ex:[['NEET UG','MBBS entry'],['NEET PG','MD/MS specialty and seat'],['NEET SS','DM/MCh super-speciality']],inst:['AIIMS campuses','PGIMER Chandigarh','JIPMER Puducherry','NIMHANS (neuro, psychiatry)','Government medical colleges'],
+ alt:'Choose a different specialty with your NEET PG rank, or work in general practice, public health or hospital management.',
+ steps:['Class 11–12: take '+PCB+'.','Clear NEET UG and join MBBS through MCC or state counselling.','Complete MBBS (5.5 years including internship) and register with the NMC.','Appear for NEET PG. Your rank decides specialty and college; aim for the branch linked to {n}.','Complete MD/MS (3 years) or DNB, with residency in a hospital.','Super-specialities such as cardiology, neurosurgery and oncology add 3 years of DM/MCh through NEET SS.','Work as a consultant in a government or private hospital, or take fellowships.']};
+T.bds={...T.ugdoc,min:'BDS + MDS',dur:'About 8 years (BDS 5 + MDS 3)',intro:'{n} is a dental specialist. You earn a BDS, then specialise through MDS.',who:'Likes fine hand work, science and patient care.',
+ day:'Diagnose dental and jaw problems, perform procedures and surgery, plan treatment and manage a clinic.',
+ jobs:['Dental surgeon in government hospitals and dental colleges','Corporate dental chains and hospitals','Own dental clinic','Faculty in a dental college','Dental materials and device companies'],
+ ex:[['NEET UG','BDS entry'],['NEET MDS','Dental postgraduate entry']],inst:['Maulana Azad Institute of Dental Sciences','Government dental colleges','AIIMS dental departments'],
+ steps:['Class 11–12: take '+PCB+'.','Appear for NEET UG and join BDS through counselling.','Complete BDS (5 years with internship) and register with the Dental Council of India.','Appear for NEET MDS and join the speciality.','Complete MDS (3 years), then practise or join a hospital or college.']};
+T.psu={st:PCM,sub:['Physics','Chemistry','Mathematics'],min:'BTech/BE in the required branch',dur:'4 years BTech + GATE preparation',sec:'Government (PSU)',
+ intro:'{n} is an engineering or technical role in a public sector undertaking. Entry is mostly through a BTech and a GATE score.',who:'Wants a stable core-engineering career in large government-owned companies.',
+ day:'Design, operate and maintain plants, projects or networks; manage contractors and safety; report to senior engineers and follow government norms.',
+ jobs:['Graduate Engineer Trainee / Management Trainee in the PSU','Operations, maintenance, projects and design engineer','Safety and quality officer','Research and development roles in PSU labs','Later: manager, general manager, director-level posts'],
+ skills:['Core subject strength','Problem solving','Teamwork on site','Safety discipline','Reading drawings and specs'],growth:['Trainee','Engineer','Senior engineer / manager','General manager','Director'],
+ ex:[['GATE','Score used by PSUs for shortlisting'],['JEE / State CET','Entry to BTech']],inst:['IITs and NITs','State engineering colleges','The recruiting PSU careers page'],
+ alt:'Use your GATE score for MTech, or try other PSUs, state engineering services and SSC JE.',
+ steps:['Class 11–12: take '+PCM+'.','Clear JEE Main/Advanced, a state CET or an institute test to join BTech/BE.','Complete BTech (4 years) in the branch the PSU asks for, with good marks since PSUs set minimum percentages.','Appear for GATE in the final year or after. Pick the right paper; the score is valid for 3 years.','Watch the PSU careers page and apply when notified; expect a group discussion or interview and a medical test. Some PSUs run their own exam.','Join as engineer or management trainee after training.']};
+T.jee={...T.psu,sec:'Government and private',intro:'{n} is an engineering career entered through a BTech, usually via JEE.',who:'Likes maths and physics and enjoys building or solving technical problems.',
+ day:'Design, test, build or maintain systems; use CAD and simulation tools; work with technicians; prepare reports and meet deadlines.',
+ jobs:['Design, test or production engineer in private companies','Graduate engineer in PSUs and DRDO/ISRO labs (through GATE or tests)','Core roles in manufacturing, construction, power and automobiles','Software and analytics roles (open to all branches)','Entrepreneur or consultant after experience'],
+ skills:['Maths and physics','CAD and software tools','Project work','Communication','Continuous learning'],growth:['Trainee engineer','Engineer','Senior engineer / team lead','Manager','Director / own firm'],
+ ex:[['JEE Main / Advanced','IIT, NIT, IIIT entry'],['JoSAA counselling','Seat allotment'],['GATE','MTech and PSU jobs']],inst:['IITs','NITs','IIITs','BITS Pilani','State engineering colleges'],
+ alt:'Join a good private or state college, or take a diploma then lateral entry into BTech.',
+ steps:['Class 11–12: take '+PCM+'.','Appear for JEE Main (and JEE Advanced for IITs). Also consider BITSAT and state CETs.','Join through JoSAA counselling for IITs/NITs/IIITs, or state counselling.','Complete BTech (4 years) and build skills through labs, projects and internships.','Get a job through campus placement, or prepare for GATE, ESE and PSU exams.','Optional: MTech for research and design roles.']};
+T.ese={...T.jee,sec:'Government',intro:'{n} is a technical post in the central government, recruited through the UPSC Engineering Services Exam.',who:'An engineer who wants policy, design and management roles in government.',
+ jobs:['Group A engineer in railways, roads, defence, telecom and power services','Senior roles in central ministries','Planning and project management of national projects'],
+ ex:[['UPSC ESE','Prelims, Mains and Interview']],inst:['IITs/NITs for BTech','UPSC (upsc.gov.in)'],alt:'Try GATE for PSUs, state engineering services or SSC JE.',
+ steps:['Class 11–12: '+PCM+'.','Join BTech/BE through JEE or a state CET.','Complete the degree in a branch the notice lists.','Apply for UPSC ESE; clear Prelims, Mains and Interview.','Choose a service by rank and attend training.']};
+T.cms={...T.ugdoc,min:'MBBS',dur:'About 5.5 years + exam',sec:'Government',intro:'{n} is a central government doctor post filled through the UPSC Combined Medical Services exam.',who:'A doctor who wants a public-service career.',
+ jobs:['Medical officer in railways, ordnance factories and central health services','Roles in municipal bodies and central hospitals'],ex:[['UPSC CMS','Computer-based test + interview']],inst:['UPSC (upsc.gov.in)','AIIMS and government medical colleges'],
+ steps:['Class 11–12: '+PCB+'.','Clear NEET UG and complete MBBS with internship.','Apply for UPSC CMS when notified.','Clear the written test and personality test.','Join the service allotted.']};
+T.rrb={st:'As per the post: 10th, ITI, diploma or degree',sub:['Maths','General Science','Reasoning','General Awareness'],min:'Depends on the post (read the notice)',dur:'Depends on the post',sec:'Government (Railways)',
+ intro:'{n} is a Railways post filled through the Railway Recruitment Boards (RRB).',who:'Wants a stable government job with structured pay and promotion.',
+ day:'Keep train operations, tracks, signals or stations running safely and on time; follow safety rules; work in shifts.',
+ jobs:['The post itself, in a railway zone or division','Promotion to supervisor, section engineer or station master','Departmental exams for higher grades','Railway production units and workshops'],
+ skills:['Discipline','Safety awareness','Teamwork','Basic technical knowledge','Willingness for shifts'],growth:['Entry post','Senior grade','Supervisor / SSE','Officer through departmental exams'],
+ ex:[['RRB CBT stages','Computer-based tests']],inst:['Indian Railways (indianrailways.gov.in)','Regional RRB websites'],alt:'Try other RRB posts, SSC exams or state government jobs.',
+ steps:['Pick the post and read its eligibility: Group D (10th/ITI), ALP (ITI or diploma), JE (diploma or BTech), NTPC (12th or graduate).','Read the Centralised Employment Notice for age, qualification and vacancies.','Apply online on the regional RRB website within the dates.','Clear the computer-based test stages, plus any aptitude or typing test the post needs.','Document verification and medical test.','Training, then posting.']};
+T.iti={st:'Class 10 pass is the starting point',sub:['Maths','Science','Trade practical'],min:'Class 10 + ITI',dur:'1–2 years',sec:'Government and private',
+ intro:'{n} is a skilled trade or technical role entered through ITI training or a short skills course.',who:'A hands-on learner who wants to start earning early.',
+ day:'Use tools and machines, follow drawings and safety rules, install or repair equipment and keep work records.',
+ jobs:['Apprentice, then technician in factories and workshops','Railways, power utilities, PSUs and defence units (through govt exams)','Maintenance staff in malls, hospitals and housing societies','Self-employment: workshop, repair shop or contracting','Further study: diploma through lateral entry'],
+ skills:['Practical skill with tools','Safety habits','Reading simple drawings','Customer handling','Basic computer use'],growth:['Apprentice','Technician','Supervisor','Foreman / contractor','Own business'],
+ ex:[['ITI admission','State process'],['NCVT / SCVT exam','Trade certificate'],['Apprenticeship / govt recruitment','Jobs']],inst:['Government ITIs in your state','NSTI institutes (skillindia.gov.in)'],alt:'Try another trade, or do a diploma through lateral entry.',
+ steps:['Pass Class 10 and check the trade eligibility.','Apply to a government ITI through your state admission process.','Complete the trade course (1–2 years) and the NCVT exam.','Do apprenticeship training.','Apply to railways, power utilities, PSUs or private firms, or work independently.']};
+T.pg={st:'Science: PCB for life sciences, PCM for engineering and maths',sub:['Biology / Maths','Chemistry','Research methods'],min:"Master's degree",dur:'5–8 years (BSc 3 + MSc 2 + optional PhD)',sec:'Research, hospitals, industry, government',
+ intro:'{n} is a specialist role. It normally needs a postgraduate degree, sometimes a PhD.',who:'Loves research, lab or field work and careful analysis.',
+ day:'Plan and run studies, collect and analyse data, write reports or papers, work with teams and present findings.',
+ jobs:['Scientist or research associate in CSIR, ICMR, DRDO, ISRO and other institutes','Lecturer or professor (with NET / PhD)','Industry R&D, labs and consulting','Hospitals, diagnostics and pharma (for biomedical roles)','Government departments and planning bodies','Research roles abroad'],
+ skills:['Subject depth','Data analysis','Scientific writing','Lab or field techniques','Patience'],growth:['Project assistant / JRF','Research associate','Scientist / assistant professor','Senior scientist / professor','Director or team head'],
+ ex:[['GATE / CUET-PG / IIT JAM','PG entry'],['UGC-NET / CSIR-NET','PhD and lectureship']],inst:['IISc Bengaluru','IITs and IISERs','AIIMS and NIMHANS (clinical roles)','Central universities'],
+ alt:'Move to a related MSc or industry role, or retry the PG entrance.',
+ steps:['Class 11–12: take the right science stream.','Complete a BSc/BTech in the matching subject (3–4 years).','Clear a PG entrance such as GATE, CUET-PG or IIT JAM and join MSc/MTech.','Gain lab or clinical experience through projects and internships.','Optional: PhD through UGC-NET/CSIR-NET JRF or institute tests.','Apply to labs, hospitals, research institutes, government organisations or industry.']};
+T.allied={st:'Science, usually PCB (some courses accept PCM)',sub:['Biology','Chemistry','Communication skills'],min:"Diploma or bachelor's in the field",dur:'2–4 years + internship',sec:'Hospitals, labs, government and private',
+ intro:'{n} is a health-sector role entered through a diploma or bachelor\'s course, not through NEET.',who:'Wants a healthcare career with a shorter study path.',
+ day:'Support doctors and patients with tests, therapy, equipment or care; follow hospital protocols; keep records.',
+ jobs:['Hospitals, nursing homes and diagnostic labs','Government health services and state health departments','Clinics, rehabilitation and wellness centres','Health-tech and equipment companies','Own centre or practice after experience','Opportunities abroad after exams'],
+ skills:['Technical skill for your role','Care and empathy','Accuracy','Teamwork','Communication'],growth:['Trainee / intern','Technician or therapist','Senior / supervisor','Department head','Own centre or teaching'],
+ ex:[['University / state entrance','If the course requires it']],inst:['AIIMS (allied courses)','Government colleges','Council-recognised institutes'],alt:"Try a related allied health course or upgrade to a bachelor's or master's later.",
+ steps:['Class 12: take Science (usually PCB); check what your chosen course needs.','Pick the diploma or degree for this role and confirm the institute is recognised by the relevant council.','Get admission by merit, the institute test or state counselling.','Complete the course with the hospital internship.','Get council or state registration if required.',"Apply to hospitals, labs and clinics; upgrade with a bachelor's or master's later."]};
+T.state={st:'As required by the qualifying course',sub:['Subject of the course','General awareness','Reasoning'],min:'As per the state notice',dur:'Depends on the course and recruitment cycle',sec:'Government (state)',
+ intro:'{n} is filled through state-level or department exams and recruitment, so rules differ by state.',who:'Wants a stable government job, often in their own state.',
+ day:'Carry out the department\'s duties for the public: records, inspections, schemes or services; work with local offices and follow rules.',
+ jobs:['The post in a state department or local body','Promotion through departmental exams','Related posts in other states or the centre','Roles in contract and outsourced projects'],
+ skills:['Subject knowledge','Writing and records','Local language','Public dealing','Integrity'],growth:['Entry post','Senior post','Officer grade','Head of office'],
+ ex:[['State commission / department notice','State recruitment']],inst:['State public service commission','State department websites','State universities'],alt:'Try the same post in another state, or related central government exams.',
+ steps:['Choose the stream the qualifying course needs.','Complete the required qualification from a recognised institution.','Clear the state eligibility test or CET if one is needed.','Watch your state commission and department websites for notices.','Apply, then appear for the written test, interview and document verification.','Join and keep your registration up to date.']};
+T.degree={...T.jee,sec:'Government and private',intro:'{n} is a technical career entered through a diploma or degree, then applying to employers.',who:'Likes practical, technical work.',
+ jobs:['Private companies in the field','Government organisations and PSUs as notified','Contract and consulting work','Further study (MTech / MBA)'],ex:[['JEE / State CET','Degree entry'],['{x}','Credential or exam for this role']],
+ steps:['Class 11–12: take '+PCM+'.','Join a diploma, BTech/BE or the specialised course for this field through JEE, a state CET or an institute test.','Build skills through labs, projects and internships.','Prepare for the exam or credential listed: {x}.','Apply to private companies and government organisations as notified.','Keep upskilling.']};
+T.skill={st:'Any stream; PCM with Computer Science helps',sub:['Computer basics','Maths and logic','Problem solving'],min:'No fixed degree (a degree widens options)',dur:'6 months to 4 years, depending on your route',sec:'Mostly private; freelancing possible',
+ intro:'{n} is a technology or technical-services career where skills and proof of work matter more than one entrance exam.',who:'A curious learner who enjoys building things and teaching themselves.',
+ day:'Build, test or maintain software and systems; work with a team through tickets and reviews; learn new tools; solve problems.',
+ jobs:['IT services companies (TCS, Infosys, Wipro, HCL and similar)','Product companies and startups','Freelance projects (Upwork, Fiverr, Internshala)','Government tech roles (NIC, PSU IT departments)','Remote jobs for global clients','Own product or agency'],
+ skills:['Core tools for the role','Problem solving','Git and teamwork','Clear written communication','Learning new tools quickly'],growth:['Intern / trainee','Junior','Mid-level','Senior / lead','Architect, manager or founder'],
+ ex:[['{x}','Credential or proof of work for this role']],inst:['IITs/NITs (BTech CS)','Any recognised BCA/BSc/BTech college','Online platforms and bootcamps'],alt:'Build the same skills for a related role, or take freelance and internship work.',
+ steps:['Class 10–12: any stream works; PCM with Computer Science helps. You can start learning now.','Learn the fundamentals through a BTech/BCA/BSc, an online course or self-study.','Build 3 real projects (or earn the credential: {x}) and show them on GitHub or a portfolio site.','Gain experience through internships, open-source work or freelancing.','Apply to companies and startups and prepare for technical interviews.','Keep upskilling; tools and AI change fast.']};
+T.upsc={st:'Any stream (Arts / Humanities helps for the optional subject)',sub:['History','Polity','Geography','Economy','Current affairs'],min:"Graduation in any stream (check the post)",dur:'3 years graduation + 1–3 years preparation',sec:'Government',
+ intro:'{n} is a senior government post filled through the UPSC examinations.',who:'Interested in governance and society, with patience for a long exam cycle.',
+ day:'Run administration, enforce law, plan and review schemes, represent the government, make policy and lead teams.',
+ jobs:['The service or post itself (central or state cadre)','Postings in districts, ministries and PSUs','Policy roles with international agencies later in career'],
+ skills:['Reading and writing','Current affairs','Answer writing','Decision-making','Ethics and integrity'],growth:['Probationer','District-level posting','Secretary-level roles','Cabinet-secretary or top posts'],
+ ex:[['{x}','Prelims, Mains and Interview']],inst:['UPSC (upsc.gov.in)','LBSNAA Mussoorie (training)'],alt:'Try state PSC, SSC CGL, RBI Grade B or other Group A/B exams.',
+ steps:['Complete graduation in any stream.','Read NCERTs and daily news; pick an optional subject.','Attempt Prelims, Mains and Interview. Check the age and attempt limits in the notice.','Join training after selection.','Receive cadre or service allocation by rank.']};
+T.ssc={...T.upsc,sec:'Government (central)',intro:'{n} is a central government post filled through the Staff Selection Commission.',who:'Wants a stable central government job.',
+ st:'Any stream',sub:['Quantitative aptitude','Reasoning','English','General awareness'],min:'Class 10 / 12 / graduation (depends on the post)',dur:'Depends on the post + 6–12 months preparation',
+ day:'Handle office work, accounts, tax or enforcement tasks, files, public dealings and reports in a central department.',
+ jobs:['Posts in ministries, departments and offices','Income tax, customs, excise, audit and CBI-linked roles (via SSC CGL)','Clerical and stenographer posts (via CHSL, Steno)','Promotions through departmental exams'],growth:['Entry post','Inspector / assistant section officer','Section officer','Officer grade'],
+ ex:[['SSC exam','Tier 1, Tier 2, skill or document test']],inst:['SSC (ssc.gov.in)'],alt:'Try state SSC exams, railways, banking or UPSC.',
+ steps:['Pick the exam for your qualification: MTS (10th), CHSL (12th), CGL (graduation).','Apply on ssc.gov.in when the notice is out.','Clear Tier 1 and later tiers, plus typing or skill tests where needed.','Document verification and medical test.','Join the department allotted by rank.']};
+T.bank={...T.ssc,sec:'Banking and finance (government and public sector)',intro:'{n} is a banking or finance post filled through a bank or regulator exam.',who:'Likes numbers, customers and stable finance careers.',
+ sub:['Quantitative aptitude','Reasoning','English','Banking awareness'],day:'Handle accounts, loans, deposits, customer queries, compliance or policy work depending on the post.',
+ jobs:['Clerk or officer in public sector banks','Probationary officer to branch manager and beyond','Grade B officer in RBI, NABARD or SEBI','Roles in cooperative and rural banks','Fintech and private banks (separate hiring)'],growth:['Clerk / PO','Branch or department manager','Regional / zonal head','General manager and above'],
+ steps:['Complete graduation (any stream; 12th for some posts).','Pick the exam: IBPS PO/Clerk, SBI PO/Clerk, RRB, RBI Grade B, NABARD or SEBI.','Apply online and clear Prelims, Mains and interview or language test.','Document verification and joining.','Grow through promotions and internal exams.']};
+T.defence={st:'Science (PCM) for some entries; any stream for others',sub:['Maths','General knowledge','English','Physical fitness'],min:'Class 10 / 12 / graduation depending on the entry',dur:'Varies; training 1–4 years',sec:'Armed forces and uniformed services',
+ intro:'{n} is a career in the armed forces or uniformed services, entered through an exam and a selection board or rally.',who:'Fit, disciplined and ready to serve.',
+ day:'Train, lead or support operations, maintain equipment and discipline, and serve at postings across the country.',
+ jobs:['Commissioned officer or soldier in the service','Technical, medical, legal and education branches','Postings, instructor roles and staff appointments','Second career in security, PSUs or civil services after service'],
+ skills:['Physical fitness','Leadership','Discipline','Teamwork','Quick decisions'],growth:['Cadet / recruit','Officer or NCO','Senior ranks','Retired: second careers'],
+ ex:[['{x}','Entrance, SSB or rally']],inst:['National Defence Academy (NDA)','Indian Military Academy','Officers Training Academy','Recruitment offices'],alt:'Try another service or uniformed force, or state police.',
+ steps:['Check age, height and medical standards for your entry.','Choose the entry: NDA after 12th, CDS or AFCAT after graduation, rallies for soldiers, UPSC CAPF for central forces.','Clear the written test, then SSB or physical and medical tests.','Join the training academy.','Commissioned or enrolled into the service.']};
+T.law={st:'Any stream (Arts helps)',sub:['Legal aptitude','English','Current affairs','Logical reasoning'],min:'LLB / BA LLB (varies by post)',dur:'5 years integrated or 3 years after graduation',sec:'Courts, government and private',
+ intro:'{n} is a legal or governance role. Most paths start with a law degree and then court practice, judicial exams or government posts.',who:'Likes reading, argument and public service.',
+ day:'Read and draft documents, advise clients, appear before authorities, research law and prepare cases.',
+ jobs:['Advocate in courts','Judge or magistrate through state judicial services','Public prosecutor or government counsel','Legal officer in PSUs and companies','Patent, trademark and copyright offices','Law firms and in-house corporate counsel'],
+ skills:['Reading and drafting','Argument','Research','Ethics','Public speaking'],growth:['Junior / intern','Associate','Senior advocate / judge','Partner or higher bench'],
+ ex:[['{x}','Entry exam or recruitment'],['CLAT / AILET','Law school entry']],inst:['NLSIU Bengaluru','NLU Delhi','Other NLUs','Government law colleges'],alt:'Try corporate law, legal journalism or policy roles.',
+ steps:['Class 11–12: any stream.','Take CLAT/AILET for a 5-year BA LLB at NLUs, or LLB after graduation.','Complete the degree and enrol with the Bar Council.','Intern with advocates, firms or courts.','Practise, or prepare for the judicial services or the specific exam for {n}.']};
+T.teach={st:'Any stream, depending on the subject you will teach',sub:['Your teaching subject','Child psychology','Pedagogy','Communication'],min:"Bachelor's + B.Ed (or master's + NET for colleges)",dur:'4–7 years',sec:'Government and private schools and colleges',
+ intro:'{n} is an education career. You qualify with a subject degree and a teacher-eligibility test.',who:'Loves explaining ideas and working with young people.',
+ day:'Plan and teach lessons, assess students, guide them and work with parents and school teams.',
+ jobs:['Government schools (via TET and state recruitment)','Kendriya Vidyalaya and Navodaya (via CTET and board exams)','Private and international schools','Colleges and universities (with NET / PhD)','Coaching, ed-tech and content roles','Coaching and sports academies (for coaches)'],
+ skills:['Subject mastery','Patience','Public speaking','Classroom management','Digital teaching tools'],growth:['Teacher','Senior teacher / coordinator','Vice-principal / principal','Education officer or director'],
+ ex:[['{x}','Eligibility or recruitment test']],inst:['NCERT / state education boards','B.Ed colleges','Universities (UGC)'],alt:'Try private schools, ed-tech or training roles.',
+ steps:['Class 12: pick the stream for your teaching subject.','Complete graduation (and B.Ed or D.El.Ed where required).','Pass the eligibility test: {x}.','Apply when states or boards announce vacancies.','For college teaching, complete a master\'s and clear UGC NET.']};
+T.agri={st:'Science (PCB or PCM) is best; check the course',sub:['Biology','Chemistry','Agriculture basics'],min:"BSc Agriculture / allied bachelor's",dur:'4 years + optional master\'s',sec:'Government, research and private',
+ intro:'{n} is an agriculture or allied sciences career entered through an agricultural university degree.',who:'Interested in farming, food and the environment.',
+ day:'Advise farmers, run field or lab trials, manage farms or plants, collect data and implement schemes.',
+ jobs:['State agriculture and allied departments','ICAR and agricultural universities','Agri companies, seed, fertiliser and food firms','NABARD, banks and agri-finance roles','Own farm, agri-startup or consulting'],
+ skills:['Field knowledge','Data collection','Communication with farmers','Basic agri-tech','Project work'],growth:['Trainee / assistant','Officer','Senior scientist / manager','Director'],
+ ex:[['ICAR AIEEA','UG and PG entry'],['ICAR AICE-JRF / ARS','Research'],['State recruitment','Department posts']],inst:['ICAR institutes','State agricultural universities','IARI Delhi'],alt:'Try allied fields such as horticulture, fisheries, dairy or food technology.',
+ steps:['Class 11–12: take Science (PCB or PCM).','Apply for ICAR AIEEA or state CETs and join a BSc Agriculture / allied course.','Complete the degree with field training.','Prepare for ICAR ARS/NET, state recruitment or company hiring.','Join the department, research body or company.']};
+T.creative={st:'Any stream; portfolio and aptitude matter more',sub:['Drawing / writing / performance','Creativity','Software tools','Communication'],min:'No fixed degree; a diploma or degree helps',dur:'3–4 years + portfolio building',sec:'Mostly private; freelancing common',
+ intro:'{n} is a creative career where your portfolio, talent and consistency matter most.',who:'Creative, curious and willing to practise a lot.',
+ day:'Plan and create work for clients or audiences, use design or media tools, take feedback, meet deadlines and promote your work.',
+ jobs:['Agencies, studios, production houses and media companies','Product companies and startups','Freelance projects and own brand','Government roles in ministries, PIB, Doordarshan and architecture departments (where eligible)','Teaching and workshops','Remote work for global clients'],
+ skills:['Craft in your medium','Software tools','Storytelling','Client communication','Time management'],growth:['Intern','Junior creator','Senior / lead','Creative director or founder'],
+ ex:[['{x}','Entrance or portfolio review']],inst:['NID Ahmedabad','IIT design centres (IDC, IIT Bombay)','NIFT','FTII / SRFTI','Mass communication institutes'],alt:'Combine skills with marketing, tech or teaching, or freelance while you study.',
+ steps:['Class 10–12: any stream; start practising and building a portfolio.','Take a degree or diploma through the relevant entrance (UCEED, NID DAT, NIFT, NATA or institute test) or learn through courses.','Build 3 strong portfolio pieces.','Do internships and freelance work.','Apply to agencies, studios or media houses, or build your own audience and clients.']};
+T.biz={st:'Any stream; Commerce helps',sub:['Quantitative aptitude','Verbal ability','Logical reasoning','Business basics'],min:"Graduation (MBA/PGDM for most corporate roles)",dur:'3 years graduation + 2 years MBA',sec:'Private, public and own business',
+ intro:'{n} is a management or business role. Many people start after an MBA, while others build skills first.',who:'Likes leading people, solving business problems and taking responsibility.',
+ day:'Plan work, lead teams, track targets, handle customers and money, and decide with data.',
+ jobs:['Management trainee in companies and PSUs','Consulting, marketing, operations, HR and finance roles','Product and business analyst roles','Startup founder or intrapreneur','Family business and self-employment'],
+ skills:['Leadership','Analytical thinking','Communication','Excel and data basics','Negotiation'],growth:['Trainee','Manager','Senior manager','Director / CXO / founder'],
+ ex:[['CAT / XAT / CMAT','MBA entry'],['{x}','Route for this role']],inst:['IIM Ahmedabad / Bangalore / Calcutta','XLRI','ISB Hyderabad','FMS Delhi'],alt:'Build experience first, then take an executive MBA, or start small.',
+ steps:['Class 11–12: any stream; Commerce and Maths help.','Complete graduation and build internships or a small project.','Prepare for CAT/XAT/CMAT and join an MBA/PGDM (or start a business directly).','Join campus placements or start your venture.','Grow through results and keep learning.']};
+T.aviation={...T.defence,sec:'Aviation, airports and shipping',intro:'{n} is an aviation or maritime career. Most roles need a specific licence or training from approved institutes.',who:'Likes technology, travel and precise, safety-first work.',
+ day:'Operate or maintain aircraft, ships or airport systems; follow safety rules; work with controllers and crews.',
+ jobs:['Airlines and airports','Airports Authority of India (AAI) and DGCA','Maintenance, repair and overhaul organisations','Shipping companies and ports','Drone and aerial-survey companies'],
+ ex:[['{x}','Licence or entrance']],inst:['AAI training academies (ATC)','DGCA-approved flying schools','IMU (Indian Maritime University)','AME institutes'],alt:'Try ground-staff, airport management or aircraft maintenance roles.',
+ steps:['Class 11–12: take PCM (needed for most pilot and engineer routes).','Pick the route: DGCA CPL for pilots, AME diploma for maintenance, AAI exam for ATC, IMU-CET for marine.','Join an approved institute or apply for recruitment.','Clear medical and licensing requirements.','Join an airline, airport, shipping line or MRO.']};
+T.service={st:'Any stream (Arts and Humanities help)',sub:['Social sciences','Communication','Counselling basics','Community work'],min:"Bachelor's or master's (MSW) preferred",dur:'3–5 years',sec:'NGOs, government schemes, corporates (CSR) and private',
+ intro:'{n} is a people-focused career in social service, training or coaching.',who:'Wants to help people grow and make a difference.',
+ day:'Run programmes, train or counsel people, track outcomes and work with communities or teams.',
+ jobs:['NGOs and foundations','Government schemes and missions','CSR teams in companies','Training, coaching and HR roles','Schools, colleges and ed-tech','Own training practice'],
+ skills:['Listening','Facilitation','Planning','Writing reports','Empathy'],growth:['Volunteer / associate','Programme officer','Manager','Director / founder'],
+ ex:[['{x}','Course or certification']],inst:['TISS Mumbai','Delhi School of Social Work','Central universities'],alt:'Combine with HR, education or counselling.',
+ steps:['Class 11–12: any stream; Arts helps.','Take a bachelor\'s (BA/BSW) and then MSW, or a certified training or coaching course.','Volunteer or intern with NGOs or companies.','Build a record of programmes or sessions you have led.','Apply to NGOs, CSR teams and training firms, or begin coaching independently.']};
+const DEFAULT_T='state';
 
-  function update(){
-    busy = false;
-    els.forEach(function(el){
-      var r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      var dx = Math.max(r.left - mx, 0, mx - r.right);
-      var dy = Math.max(r.top  - my, 0, my - r.bottom);
-      var d  = Math.sqrt(dx*dx + dy*dy);
-      var t  = Math.max(0, 1 - d / RADIUS);
-      var big = el.classList.contains('glass');
-      var gain = big ? 0.035 : 0.12;
-      if (t === 0) { el.style.removeProperty('--ps'); el.style.removeProperty('--py'); }
-      else {
-        el.style.setProperty('--ps', (1 + t * gain).toFixed(3));
-        el.style.setProperty('--py', (-t * (big ? 6 : 4)).toFixed(1) + 'px');
-      }
-    });
-  }
-  document.addEventListener('mousemove', function(e){
-    mx = e.clientX; my = e.clientY;
-    if (!busy) { busy = true; requestAnimationFrame(update); }
+/* ===== Average packages (INR, approximate) ===== */
+const PAY={
+ugdoc:'₹6–12 LPA to start (govt medical officer ₹8–15 LPA); ₹15–40+ LPA with experience or own practice',
+spec:'Resident ₹8–15 LPA; consultant ₹15–50+ LPA; super-specialists and own hospitals earn more',
+bds:'₹3–8 LPA to start; own clinic ₹8–25+ LPA',
+psu:'₹10–18 LPA to start (including allowances); rises with grade',
+jee:'Fresher ₹3–8 LPA; ₹15–40+ LPA at top colleges and product firms',
+ese:'₹9–15 LPA to start (Group A, plus allowances)',
+cms:'₹9–14 LPA to start (plus allowances)',
+rrb:'₹3–9 LPA (Group D about ₹3–4 LPA; ALP/JE about ₹5–9 LPA)',
+iti:'₹1.8–4 LPA to start; ₹4–8 LPA with experience or a govt job',
+pg:'₹4–10 LPA to start; govt scientists ₹10–20 LPA',
+allied:'₹2.5–6 LPA to start; ₹6–12 LPA with experience',
+state:'₹3–8 LPA depending on the post and state pay scale',
+degree:'₹3–8 LPA to start; more with experience',
+skill:'Fresher ₹3–8 LPA; ₹10–30+ LPA after 4–6 years; freelancing varies',
+upsc:'₹9–14 LPA to start plus house, car and allowances; higher at senior levels',
+ssc:'₹3–12 LPA (MTS ₹3–4, CHSL ₹4–6, CGL officer ₹7–12)',
+bank:'Clerk ₹4–6 LPA; PO ₹8–12 LPA; RBI/NABARD/SEBI Grade A/B ₹14–20 LPA',
+defence:'Soldier/Agniveer ₹3–6 LPA; commissioned officer ₹10–15 LPA to start plus benefits',
+law:'Junior advocate ₹2–5 LPA; law firms ₹6–18 LPA; judges ₹12–20 LPA to start',
+teach:'Private school ₹2.5–6 LPA; govt teacher ₹4–10 LPA; assistant professor ₹8–14 LPA',
+agri:'₹3–8 LPA; ICAR scientist ₹10–15 LPA',
+creative:'Fresher ₹2.5–6 LPA; ₹10–25+ LPA at senior level; freelancers vary',
+biz:'Non-MBA ₹3–8 LPA; MBA ₹6–15 LPA; top B-school ₹20–35 LPA',
+aviation:'Pilot ₹8–30+ LPA; ATC ₹13–18 LPA; aircraft engineer ₹5–12 LPA',
+service:'₹2.5–7 LPA; ₹8–15 LPA in senior CSR or leadership roles'};
+const PAYN={'Chartered Accountant':'₹7–12 LPA for freshers; ₹20–50+ LPA with experience','Company Secretary (PSU)':'₹6–12 LPA','Cost Accountant (PSU)':'₹6–12 LPA','Cricketer':'Varies hugely: domestic ₹5–40 lakh per season; national contracts ₹1–7 crore','Athlete':'Varies: sponsorships, govt sports jobs ₹4–10 LPA, prize money','Sports Coach':'₹3–10 LPA','Actor':'Varies hugely; small roles ₹10,000–50,000 per day, stars far more','Software Engineer':'₹4–12 LPA fresher; ₹25–60+ LPA at product companies','Data Scientist':'₹6–15 LPA fresher; ₹20–50+ LPA with experience','AI Engineer':'₹6–18 LPA fresher; ₹25–60+ LPA with experience'};
+const CATPAY=['₹3–8 LPA fresher; ₹12–40+ LPA at top colleges or product firms; PSU ₹10–18 LPA','Allied health ₹2.5–6 LPA; doctors ₹6–15 LPA to start; specialists ₹15–50+ LPA','₹2.5–6 LPA fresher; ₹10–25+ LPA senior','₹1.8–4 LPA to start; ₹4–8 LPA experienced','Clerk ₹4–6 LPA; PO ₹8–12 LPA; CA ₹7–12 LPA; RBI Grade B ₹16–20 LPA','₹3–8 LPA; ICAR scientist ₹10–15 LPA','₹2.5–10 LPA; assistant professor ₹8–14 LPA','₹2.5–6 LPA fresher; ₹10–25 LPA senior','₹3–14 LPA depending on the post; IAS/IPS ₹9–14 LPA to start plus perks','₹6–15 LPA; top MBA ₹20–35 LPA','Varies widely; coaches ₹3–10 LPA','₹3–12 LPA','Junior ₹2–5 LPA; firms ₹6–18 LPA; judges ₹12–20 LPA','₹5–30 LPA','₹3–15 LPA plus benefits','₹3–9 LPA','₹2.5–7 LPA','₹3–8 LPA; own practice ₹10 LPA+'];
+const NOTE=' LPA = lakh per annum. Figures are approximate and change with employer, city, state and experience; check current listings.';
+const faqHtml=a=>a.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+const catFaq=(cat,i,list)=>{const modes=[...new Set(list.map(x=>x.mode))].join(', ');return[
+['What careers are in '+cat+'?','There are '+list.length+' careers listed here, for example '+list.slice(0,4).map(x=>x.name).join(', ')+'. Open any card for the full guide.'],
+['What is the average package in '+cat+'?',CATPAY[i]+'.'+NOTE],
+['Do I need an entrance exam?','Entry types in this field: '+modes+'. National = one all-India exam; state-wise = each state or department runs its own; mixed = several routes; none = skills and portfolio decide; pg = a postgraduate degree first.'],
+['Which stream should I take after Class 10?','It depends on the career. Each career page lists the stream and subjects it needs. Science keeps the most doors open; Commerce and Arts lead to finance, law, civil services, media and design.'],
+['How do I pick the right career here?','Compare the exam, study duration and first-job package, talk to someone working in it, and try a small project or internship before deciding.']]};
+const GFAQ=[
+['Which stream should I choose after Class 10?','Choose by interest and strength. Science suits engineering, medicine and research; Commerce suits finance, CA and management; Arts suits law, civil services, media and design. Any stream can sit UPSC, SSC and bank exams.'],
+['Can I change my career path later?','Yes. After graduation you can move through MBA, MSc, law or civil services exams. Medicine and engineering are the hardest to enter later, so decide those early.'],
+['Is a government job better than a private job?','Government jobs offer security, pension-linked benefits and fixed pay, but entry is competitive. Private jobs can pay more and faster but are less secure. Many people try both.'],
+['Do I need coaching for entrance exams?','Not always. Many students clear exams with self-study, NCERT books, free YouTube classes and mock tests. Coaching helps with structure and discipline.'],
+['How accurate are the package figures?','They are rough guides.'+NOTE]];
+const GOVFAQ=[
+['What is the difference between central and state government jobs?','Central jobs (UPSC, SSC, Railways, banks, defence) are all-India with central pay scales. State jobs are run by the state commission or department, so dates, rules and posts differ by state.'],
+['Do I need coaching for government exams?','No, but you need a plan: read the official syllabus, solve previous-year papers and take regular mock tests.'],
+['Are there age limits and attempt limits?','Yes. Every notice lists age limits, relaxation for reserved categories and attempt limits. Always read the official notification first.'],
+['How is pay decided?','Pay follows the Pay Commission scale for the post level, plus DA, HRA and other allowances. In-hand pay depends on your city.'],
+['Where do I find genuine vacancies?','Only on official sites such as upsc.gov.in, ssc.gov.in, rrb sites, ibps.in and state commission websites. Avoid paying agents for jobs.']];
+/* ===== Freelance data. Format: Name|level (b/m/a)|market (n/m/l/v)|demand (x/h/v/g/m/l) ===== */
+const LV={b:'Beginner',m:'Moderate',a:'Advanced'},MK={n:'Niche',m:'Moderate',l:'Large',v:'Very Large'},DM={x:'Excellent',h:'High',v:'Very High',g:'Good',m:'Moderate',l:'Low'};
+const dot=d=>'xhvg'.includes(d)?'🟢':d=='m'?'🟡':'🔴';
+const DG=d=>'xhvg'.includes(d)?'Good or better':d=='m'?'Moderate':'Low';
+const FT=d=>'xhv'.includes(d)?'Strong online demand: Upwork, Fiverr and LinkedIn work well for this.':d=='g'?'Steady demand: mix online platforms with direct clients.':d=='m'?'Demand is moderate: pick a niche and win clients through referrals and social media.':'Online demand is low; most work comes from local, in-person clients. Use Instagram, Google Business Profile, WhatsApp and referrals.';
+const FLH={
+b:{time:'1–3 months',pay:'About ₹8,000–30,000 per month at the start',steps:['Learn the basics of {n} with free courses (YouTube, Coursera, Google, NPTEL).','Make 3 sample projects and keep them in a simple portfolio (Google Drive, Notion or Behance).','Create profiles on Fiverr, Upwork, Freelancer and Internshala with a clear one-line headline.','Take small first gigs at a low price to collect your first 5 reviews.','Message local businesses on Instagram, LinkedIn and WhatsApp with a short offer.','Raise your rate after every 5 projects; get paid by UPI, PayPal or Payoneer.']},
+m:{time:'3–6 months',pay:'About ₹20,000–80,000 per month with regular clients',steps:['Learn {n} properly with a course plus practice on real tasks.','Build 3–5 portfolio pieces, ideally one for a real or mock client.','Set up profiles on Upwork, Fiverr and LinkedIn; ask early clients for reviews.','Pitch 5–10 clients a week with a short, specific message about their problem.','Charge per project or per hour, use a written scope and take 50% advance.','Aim for 2–3 repeat clients so your income is steady; track income and taxes.']},
+a:{time:'6–12+ months',pay:'About ₹50,000–2,00,000+ per month with strong clients',steps:['Master {n}: deep skill in the tools, plus one niche (for example one industry).','Build case studies showing results (numbers, before/after), not just samples.','Work 6–12 months in a job or internship if you can, then freelance with that proof.','Use LinkedIn, referrals and platforms like Upwork or Toptal to reach higher-paying clients.','Price by value or retainer instead of by hour; use contracts and advance payments.','Specialise and build authority: write posts, share work and ask for testimonials.']}};
+const FL=`3D Designer|a|m|x
+3D Product Visualizer|a|m|x
+Academic Research Consultant|a|m|x
+Affiliate Marketing Manager|m|l|x
+AI Automation Consultant|a|l|h
+AI Chatbot Developer|a|l|x
+AI Content Workflow Consultant|a|m|x
+AI Image/Creative Specialist|m|m|x
+AI Video Specialist|a|m|x
+API Integration Specialist|a|m|x
+Appointment Setter|m|v|x
+Architectural Photographer|a|m|l
+Architectural Visualizer|a|m|x
+Art Appraiser|a|m|l
+Art Consultant|m|n|m
+Audio Engineer|a|m|g
+Automation Specialist|a|l|x
+Back-end Developer|a|v|x
+Blockchain Developer|a|n|h
+Blog Writer|m|v|x
+Book Cover Designer|m|l|x
+Bookkeeper|m|v|x
+Brand Identity Designer|a|l|x
+Business Consultant|a|l|g
+Business Research Consultant|a|m|x
+CAD Designer|a|m|x
+Canva Designer|b|v|x
+Caption/Subtitling Specialist|m|l|x
+Career Coach|a|l|x
+Children's Book Illustrator|a|m|x
+Cloud Consultant|a|m|g
+Coding Tutor|m|l|x
+Colorist|a|m|x
+Community Manager|m|l|x
+Competitive Intelligence Analyst|a|m|x
+Content Formatter|b|v|x
+Content Writer|m|v|x
+Contract Specialist|a|m|x
+Copywriter|m|v|x
+Corporate Photographer|a|m|l
+Corporate Video Editor|a|l|g
+Customer Support Freelancer|b|v|x
+Cybersecurity Consultant|a|m|g
+Dashboard/BI Developer|a|m|x
+Data Analyst|a|v|x
+Data Entry Specialist|b|l|h
+Data Science Consultant|a|m|x
+Data Visualization Specialist|a|m|x
+DevOps Engineer|a|m|x
+Digital Marketing Consultant|a|v|x
+Documentary Editor|a|m|g
+Drone Photographer|a|m|l
+E-learning Course Designer|a|l|x
+Email Marketing Specialist|m|l|x
+Event Photographer|m|v|l
+Event Planner|m|v|l
+Excel Specialist|m|v|x
+Fashion Photographer|a|m|l
+Fashion Stylist|a|m|l
+Financial Analyst|a|l|x
+Financial Modeler|a|m|x
+Financial Researcher|a|m|x
+Fitness Coach|a|l|g
+Flyer/Poster Designer|m|v|m
+Food Photographer|a|m|l
+Front-end Developer|a|v|x
+Full-stack Developer|a|v|x
+Genealogy Researcher|a|n|x
+Ghostwriter|a|m|x
+Google Ads Specialist|a|v|x
+Grant Writer|a|m|x
+Graphic Designer|m|l|h
+HR Consultant|a|m|g
+Illustrator|a|m|x
+Influencer Marketing Manager|m|l|x
+Instructional Designer|a|m|x
+Interior Design Consultant|a|m|m
+Interior Styling Consultant|m|m|m
+Interpreter|a|m|m
+Interview Coach|a|m|x
+Invitation Designer|m|l|m
+Language Tutor|m|v|x
+Lead Generation Specialist|m|v|x
+Legal Researcher|a|m|x
+LinkedIn Profile Consultant|m|l|x
+Local SEO Specialist|m|v|g
+Localization Specialist|a|m|x
+Logo Designer|m|v|x
+Machine Learning Freelancer|a|m|x
+Market Researcher|a|l|x
+Marketing Automation Specialist|a|m|x
+Medical Writer|a|m|x
+Menu Designer|m|l|m
+Mobile App Developer|m|v|x
+Motion Graphics Designer|a|l|x
+Music Producer|a|m|x
+Music Teacher|m|l|x
+Newsletter Writer|m|m|x
+No-Code Website Builder|m|v|x
+Online Researcher|b|l|x
+Online Tutor|m|v|x
+Packaging Designer|a|m|m
+Patent Researcher|a|m|x
+Penetration Tester|a|m|x
+Personal Branding Consultant|a|l|x
+Personal Shopper|m|m|l
+Personal Trainer|m|v|m
+Photographer|m|v|m
+Pinterest Manager|m|m|x
+Podcast Editor|m|l|x
+Presentation Designer|m|l|x
+Product Listing Specialist|b|v|x
+Product Photographer|m|v|l
+Prompt/AI Workflow Specialist|m|m|x
+Proofreader|m|v|x
+Public Speaking Coach|a|m|x
+Real Estate Photographer|m|l|l
+Recruitment Consultant|a|l|g
+Resume Writer|m|v|x
+Resume/CV Designer|m|v|x
+Scientific Writer|a|m|x
+Screenwriter|a|m|g
+Script Writer|m|v|x
+SEO Content Writer|m|v|x
+SEO Specialist|a|v|x
+Session Musician|a|m|g
+Shopify Developer|a|l|x
+Short-form Video Editor|m|v|x
+Smart Contract Developer|a|m|x
+Social Media Ads Specialist|a|v|x
+Social Media Assistant|m|v|x
+Social Media Content Scheduler|m|v|x
+Social Media Strategist|a|v|x
+Sound Editor|a|m|x
+Stock Photographer|m|m|x
+Survey/Data Processing Specialist|m|l|x
+Tax Consultant|a|v|m
+Technical Writer|a|m|x
+Thumbnail Designer|m|v|x
+Transcriptionist|b|l|x
+Translator|m|l|x
+Travel Photographer|a|m|l
+Travel Planner|m|l|x
+UI Designer|a|l|x
+UX Designer|a|l|x
+UX Researcher|a|m|x
+Video Editor|m|l|h
+Virtual Accountant|a|l|x
+Virtual Assistant|m|l|v
+Voice Actor|m|l|x
+Voice-over Artist|m|l|x
+Web Designer|m|v|x
+Web Research & Lead Researcher|b|v|x
+Wedding Planner|a|v|l
+Wedding Stylist|m|m|l
+Wedding Video Editor|m|l|x
+WordPress Developer|m|v|x
+WordPress Plugin Developer|a|m|x
+Yoga Instructor|m|l|m
+YouTube Video Editor|m|v|x`.split('\n').map(r=>{const[n,l,m,d]=r.split('|');return{n,l,m,d}});
+const FLFAQ=[
+['Do I need a degree to freelance?','No. Clients look at your portfolio, reviews and communication. A degree helps for advanced roles such as law, finance and medical writing.'],
+['Can I freelance while studying?','Yes. Start with Beginner roles (Canva design, data entry, research, product listing) for 5–10 hours a week.'],
+['How do I get my first client?','Build 3 samples, create profiles on Fiverr and Upwork, message 10 local businesses a week, and ask friends and family for referrals.'],
+['How do I get paid?','Indian clients pay by UPI or bank transfer. International clients pay through Upwork, Fiverr, PayPal or Payoneer. Keep records for income tax; GST applies above the legal turnover limit.'],
+['Why is my role marked Low demand?','These roles (like event or wedding work) are mostly in person, so online platforms have fewer jobs. Find clients locally.']];
+function ffilter(){const q=fsrch.value.toLowerCase(),lv=flv.value,dm=fdm.value;let n=0;document.querySelectorAll('.fl').forEach(e=>{const ok=e.dataset.n.includes(q)&&(!lv||e.dataset.l==lv)&&(!dm||e.dataset.d==dm);e.style.display=ok?'':'none';if(ok)n++});fcount.textContent=n+' roles'}
+
+const kind=p=>{const e=p.exam,c=p.ci;
+ if(/NEET UG/.test(e))return /Orthodont|Oral/.test(p.name)?'bds':DEG[p.name]?'ugdoc':'spec';
+ if(/GATE PSU/.test(e))return'psu';if(/^JEE/.test(e))return'jee';
+ if(/IBPS|SBI|RBI|NABARD|SEBI|EPFO|RRB (PO|Clerk)|^India Post$/.test(e))return'bank';
+ if(/^RRB/.test(e))return'rrb';if(/UPSC ESE/.test(e))return'ese';if(/UPSC CMS/.test(e))return'cms';
+ if(/^UPSC/.test(e))return'upsc';if(/^SSC/.test(e))return'ssc';
+ if(/NDA|AFCAT|CDS|CG entry|[Rr]ally|MNS|^TA$/.test(e))return'defence';
+ if(c==12)return'law';if(/CTET|TET|UGC NET|NSNIS/.test(e))return'teach';
+ if(/ICAR/.test(e))return'agri';if(/ITI/.test(e))return'iti';
+ if(c==9)return'biz';if(c==13)return'aviation';if(c==16||c==17)return'service';
+ if(c==2||c==7||c==10)return /GATE/.test(e)?'pg':'creative';
+ if(/^GATE|NET|NIP/.test(e)||modeOf(e)=='pg')return'pg';
+ if(c==1&&/nursing|Institution|council|MHCET/.test(e))return'allied';
+ if(/State|state|election|Panchayat|^Dept|BSNL|GDS|Govt/.test(e)||c==8||c==11)return'state';
+ if(c==1)return'allied';if(c==0)return /^(IMU|DMRC|ICAR|BTech)/.test(e)?'degree':'skill';if(c==3)return'iti';return DEFAULT_T};
+const fill=(s,p)=>typeof s=='string'?s.replace(/\{n\}/g,p.name).replace(/\{x\}/g,p.exam).replace(/\{d\}/g,DEG[p.name]||'MBBS'):s;
+const OVR={'Aerospace Engineer':{intro:'Aerospace engineers design, test and improve aircraft, spacecraft, satellites, launch vehicles and missiles. In India the work spans space agencies, defence organisations and private manufacturers, and usually starts with a BTech and a competitive entrance exam.',
+ jobs:['Design, structures, propulsion and test engineer at ISRO, DRDO labs and HAL','Aircraft and engine makers and MRO companies','Defence-linked private firms and drone startups','Research roles at IITs, IISc and national labs','Quality, systems and certification engineer','Higher study abroad (MS/PhD) and space-industry jobs'],
+ exams:[['JEE Main','Screening'],['JEE Advanced','IIT admission'],['BITSAT','BITS admission'],['MHT CET','Maharashtra colleges'],['GATE','MTech / PSU'],['UPSC / PSU tests','Recruitment']],
+ inst:['IIT Bombay','IIT Madras','IIT Kanpur','IIT Kharagpur','IISc Bengaluru','IIST Thiruvananthapuram'],
+ faqs:[['Is JEE compulsory?','It is the most widely recognised route to IITs and top colleges. Some private and state colleges admit through their own tests or merit.'],['Can I join after Mechanical Engineering?','Yes. Many students move into aerospace through MTech, specialisation, projects or jobs, especially in design, structures and manufacturing.'],['Are there government jobs?','Yes: ISRO, DRDO, HAL and some PSUs, through official notifications, written tests, interviews or GATE-based selection.'],['What should I do from Class 11?','Build strong basics in mechanics and maths, prepare for JEE, learn CAD or coding, and join aviation or space clubs.']]}};
+function auto(p){const k=kind(p),d=T[k]||T.state,f=x=>Array.isArray(x)?x.map(f):fill(x,p),mode=MODE[p.mode]||'';
+ const same=ALL.filter(x=>x.ci==p.ci&&x.name!=p.name),sim=[...same.filter(x=>x.exam==p.exam),...same.filter(x=>x.exam!=p.exam)].slice(0,6).map(x=>x.name);
+ const steps=f(d.steps),dur=f(d.dur),ov=OVR[p.name]||{},pay=PAYN[p.name]||PAY[k]||PAY.state;
+ return {...p,pay,how:mode,intro:f(d.intro),who:f(d.who),day:f(d.day),jobs:f(d.jobs),skills:d.skills||['Subject knowledge','Communication','Teamwork','Problem solving'],growth:d.growth||['Entry level','Experienced','Senior','Leader'],
+ glance:[['Entry route',p.mode],['Key exam / credential',p.exam],['Minimum qualification',f(d.min)],['Typical duration',dur],['Sector',d.sec],['Avg. package',pay]],
+ subjects:d.sub,steps,exams:f(d.ex).length?f(d.ex):[[p.exam,mode]],inst:d.inst,similar:sim,
+ faqs:[['Which stream should I take after Class 10?',f(d.st)+'.'],['How do I get in?',steps.slice(0,3).join(' ')],['How long does it take?',dur+'.'],['Is it a government job?',d.sec+'. Check official notices for vacancies.'],['What if I do not clear the exam?',d.alt+(sim.length?' Related options here: '+sim.slice(0,4).join(', ')+'.':'')]],...ov}}
+const EXL=[['NEET','https://neet.nta.nic.in'],['JEE','https://jeemain.nta.nic.in'],['UPSC','https://upsc.gov.in'],['CMS','https://upsc.gov.in'],['RRB','https://indianrailways.gov.in'],['SSC','https://ssc.gov.in'],['CUET','https://cuet.nta.nic.in'],['GATE','https://gate.iitk.ac.in'],['ICAR','https://icar.org.in'],['CLAT','https://consortiumofnlus.ac.in'],['CAT','https://iimcat.ac.in'],['NDA','https://upsc.gov.in'],['IBPS','https://ibps.in'],['UGC NET','https://ugcnet.nta.nic.in'],['TET','https://ctet.nic.in']];
+function fq(v){v=v.toLowerCase();document.querySelectorAll('.pc').forEach(e=>e.style.display=e.dataset.n.includes(v)?'':'none')}
+function ufilter(){
+  const q=document.getElementById('usrch').value.toLowerCase(),c=document.getElementById('ucat').value;
+  document.querySelectorAll('.usec').forEach(s=>{
+    let n=0;
+    s.querySelectorAll('.uc').forEach(e=>{const ok=e.dataset.n.includes(q);e.style.display=ok?'':'none';if(ok)n++});
+    s.style.display=(c=='All'||s.dataset.c==c)&&n?'':'none';
   });
-  document.addEventListener('mouseleave', function(){
-    mx = my = -9999; requestAnimationFrame(update);
+}
+
+/* ============ 3. PAGES ============ */
+const COL={home:'#1d4e89',professions:'#fe7f2d',exams:'#38040e',universities:'#472d30',scholarships:'#5a3e4b',freelance:'#22333b',govt:'#364958',about:'#b75d69',terms:'#4a3a40'};
+const NAV=[['home','Home'],['professions','Professions'],['exams','Exams'],['universities','Universities'],['scholarships','Scholarships'],['freelance','Freelancing'],['govt','Govt Jobs'],['about','About']];
+const cards=(a)=>`<div class="grid">${a.map(c=>`<div class="card"><span class="ico">${c[0]}</span><h3>${c[1]}</h3><p>${c[2]}</p></div>`).join('')}</div>`;
+let ptab='cat', gq='', gc='All';
+const ptabs=[['cat','Explore by category'],['after10','After 10th'],['science','Science'],['commerce','Commerce'],['arts','Arts'],['after12','After 12th'],['ug','After UG'],['pg','After PG'],['ai','AI-era jobs']];
+
+const pages={
+home:()=>`<div class="hero"><span class="ico" style="font-size:3rem">🧭</span>
+<h1>Pick a career that fits what you love.</h1>
+<p style="font-size:1.15rem">For students from Class 10 onward: compare Science, Commerce and Arts, see new AI jobs, entrance exams like SAT, universities, scholarships, freelancing and government jobs in one place.</p>
+<p><a class="btn fill" href="#professions">Explore careers</a> <button class="btn" onclick="openModal()">${user?'Signed in':'Sign in / Log in'}</button></p></div>
+<div class="grid">${[['🎯','Professions','What you can become after 10th, 12th, UG, PG','professions'],['📝','Exams','SAT, JEE, NEET, CUET, UPSC and more','exams'],['🏫','Universities','Top colleges with official websites','universities'],['💰','Scholarships','Support from school to PhD','scholarships'],['🧑‍💻','Freelancing','Earn with skills in any field','freelance'],['🏛️','Govt Jobs','Careers and the exam for each','govt']].map(c=>`<a href="#${c[3]}" class="card" style="text-decoration:none"><span class="ico">${c[0]}</span><h3>${c[1]}</h3><p>${c[2]}</p></a>`).join('')}</div>
+<div class="card"><h3>Tell us your interest</h3><p>Saved to your account so you can come back to it.</p>
+<select id="int"><option>Science</option><option>Commerce</option><option>Arts</option><option>AI &amp; Technology</option><option>Government jobs</option><option>Freelancing</option></select>
+<button class="btn fill" onclick="saveInterest(document.getElementById('int').value)">Save</button></div>`,
+professions:(parts=[])=>{
+ const cs=parts[1],ci=parts[2];
+ if(ci){const r=ALL.find(x=>slug(x.cat)==cs&&x.id==ci);if(!r)return `<p>Career not found. <a href="#professions">Back</a></p>`;const c=auto(r);
+  const ul=a=>`<ul class="jl">${a.map(j=>`<li>${j}</li>`).join('')}</ul>`;
+  return `<p class="crumb"><a href="#professions">Professions</a> / <a href="#professions/${cs}">${c.cat}</a> / ${c.name}</p>
+  <h1><span class="ico">${c.icon}</span> ${c.name}</h1><p style="max-width:760px;font-size:1.1rem">${c.intro}</p>
+  <p class="note"><b>Who it's for:</b> ${c.who}</p>
+  <button class="btn fill" onclick="saveInterest('${c.name.replace(/'/g,"\\'")}')">Save as my interest</button>
+  <div class="card" style="margin-top:18px"><h3>How entry works (${c.mode})</h3><p>${c.how}</p></div>
+  <h2 style="margin-top:24px">At a glance</h2><div class="glance">${c.glance.map(g=>`<div><small>${g[0]}</small>${g[1]}</div>`).join('')}</div>
+  <h2>What you do day to day</h2><p style="max-width:760px">${c.day}</p>
+  <h2>Jobs available</h2>${ul(c.jobs)}
+  <p>${L('National Career Service portal (govt jobs)','https://www.ncs.gov.in')} ${L('Internshala (internships)','https://internshala.com')} ${L('LinkedIn Jobs','https://www.linkedin.com/jobs')}</p>
+  <h2>Subjects / stream</h2><div class="chips">${c.subjects.map(s=>`<span>${s}</span>`).join('')}</div>
+  <h2>Step-by-step: how a student gets in</h2><ol class="steps">${c.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+  <h2>Key exams</h2><div class="grid">${c.exams.map(e=>{const l=EXL.find(x=>e[0].includes(x[0]));return `<div class="card"><h3>${e[0]}</h3><p>${e[1]}</p>${l?L('Official website',l[1]):''}</div>`}).join('')}</div>
+  <h2>Top institutes / boards</h2><div class="chips">${c.inst.map(s=>`<span>${s}</span>`).join('')}</div>
+  <h2>Skills to build</h2><div class="chips">${c.skills.map(s=>`<span>${s}</span>`).join('')}</div>
+  <h2>Career growth</h2><div class="chips">${c.growth.map((s,i)=>`<span>${i?'→ ':''}${s}</span>`).join('')}</div>
+  ${c.similar.length?`<h2>Similar careers</h2><div class="chips">${c.similar.map(s=>{const m=ALL.find(x=>x.name==s&&x.ci==c.ci);return m?`<a href="#professions/${slug(m.cat)}/${m.id}">${s}</a>`:`<span>${s}</span>`}).join('')}</div>`:''}
+  <h2>Frequently asked questions</h2>${faqHtml([['What is the average package I can expect?',c.pay+'.'+NOTE],...c.faqs])}
+  <p class="note">Details are a guide. Confirm eligibility, dates, pay and fees on official websites.</p>`}
+ if(cs){const cat=CATS.find(x=>slug(x[1])==cs);if(!cat)return `<p><a href="#professions">Back</a></p>`;const list=ALL.filter(x=>x.cat==cat[1]);
+  return `<p class="crumb"><a href="#professions">Professions</a> / ${cat[1]}</p><h1><span class="ico">${cat[0]}</span> ${cat[1]}</h1><p>${list.length} professions</p>
+  <input placeholder="Search in ${cat[1]}" oninput="fq(this.value)" style="margin:6px 0;width:min(420px,100%)">
+  <div class="grid">${list.map(c=>`<a class="card catcard pc" data-n="${(c.name+' '+c.exam).toLowerCase()}" href="#professions/${cs}/${c.id}"><span class="ico">${c.icon}</span><h3>${c.name}</h3><span class="tag">${c.mode} · ${c.exam}</span></a>`).join('')}</div>
+  <div class="card" style="margin-top:14px"><h3>💰 Average package in this field</h3><p>${CATPAY[CATS.indexOf(cat)]}</p></div>
+  <h2>Frequently asked questions</h2>${faqHtml(catFaq(cat[1],CATS.indexOf(cat),list))}`}
+ return `<h1>Professions</h1><div class="tabs">${ptabs.map(t=>`<button class="${ptab==t[0]?'on':''}" onclick="ptab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`+
+ (ptab=='cat'?`<h2>Explore by category</h2><p>${CATS.length} fields, ${ALL.length} professions. Pick a field to see its careers.</p><div class="grid">${CATS.map(c=>`<a class="card catcard" href="#professions/${slug(c[1])}"><span class="n">${ALL.filter(x=>x.cat==c[1]).length}</span><span class="ico">${c[0]}</span><h3>${c[1]}</h3></a>`).join('')}</div>`
+ :(ptab=='ai'?'<p>AI is creating roles in every stream, not only for coders.</p>':'')+cards(P[ptab]))+'<h2>Frequently asked questions</h2>'+faqHtml(GFAQ)},
+exams:()=>`<h1>Entrance &amp; competitive exams</h1><p>Always confirm dates and eligibility on the official website.</p><div class="grid">${EX.map(e=>`<div class="card"><span class="ico">${e[0]}</span><h3>${e[1]}</h3><span class="tag">${e[2]}</span><p>${e[3]}</p>${L('Official website',e[4])}</div>`).join('')}</div>
+<div class="card"><h3>About the SAT</h3><p>The SAT tests reading, writing and maths for admission to colleges mainly in the USA, and also accepted in the UK, Canada, Singapore and Australia. Take it in Class 11 or 12, plan 2–3 attempts, and add IELTS/TOEFL if the university asks. Free practice is available on Khan Academy and College Board's Bluebook app.</p></div>`,
+universities:()=>`<h1>Universities &amp; Institutes</h1>
+<p>${UNI_TOTAL}+ institutes across all streams, each with its official website. Confirm admissions details on the official site.</p>
+<input id="usrch" placeholder="Search a university or college" oninput="ufilter()" style="width:min(380px,100%)">
+<select id="ucat" onchange="ufilter()"><option>All</option>${Object.keys(UNI).map(k=>`<option>${k}</option>`).join('')}</select>
+${Object.entries(UNI).map(([k,v])=>`<section class="usec" data-c="${k}"><h2>${k} <span class="tag">${v.length}</span></h2><div class="grid">${v.map(u=>`<div class="card uc" data-n="${u[0].toLowerCase()}"><span class="ico">🏫</span><h3>${u[0]}</h3>${L(u[1].replace('https://',''),u[1])}</div>`).join('')}</div></section>`).join('')}
+<h2>Full official directories</h2>
+<div class="grid">${[['UGC: all recognised universities','https://www.ugc.gov.in/universitydetails'],['AICTE: approved engineering/management colleges','https://facilities.aicte-india.org/dashboard/pages/angulardashboard.php'],['NMC: medical colleges','https://www.nmc.org.in'],['NIRF rankings (all streams)','https://nirfindia.org'],['AISHE: higher education survey','https://aishe.gov.in'],['NAAC accredited institutions','https://naac.gov.in']].map(p=>`<div class="card"><h3>${p[0]}</h3>${L('Open',p[1])}</div>`).join('')}</div>
+<h2>Admission portals</h2><div class="grid">${PORTALS.map(p=>`<div class="card"><span class="tag">${p[0]}</span><h3>${p[1]}</h3>${L('Visit',p[2])}</div>`).join('')}</div>`,
+scholarships:()=>`<h1>Scholarships</h1><p>From Class 10 to PhD. Amounts and eligibility change every year, so verify on each site.</p>${['After 10th','After 12th','UG','PG','PhD','Abroad'].map(s=>`<h2>${s}</h2><div class="grid">${SCH.filter(x=>x[0]==s).map(x=>`<div class="card"><span class="ico">🎓</span><h3>${x[1]}</h3><p>${x[2]}</p>${L('Apply / details',x[3])}</div>`).join('')}</div>`).join('')}`,
+freelance:()=>`<h1>Freelancing</h1><p>${FL.length} freelance roles. Tap a role to see how to start, how long it takes and what you can earn.</p>
+<input id="fsrch" placeholder="Search a role" oninput="ffilter()" style="width:min(320px,100%)">
+<select id="flv" onchange="ffilter()"><option value="">All levels</option>${Object.values(LV).map(v=>`<option>${v}</option>`).join('')}</select>
+<select id="fdm" onchange="ffilter()"><option value="">Any work availability</option><option>Good or better</option><option>Moderate</option><option>Low</option></select>
+<p id="fcount">${FL.length} roles</p>
+<div class="grid">${FL.map(r=>{const h=FLH[r.l];return `<details class="card fl" data-n="${r.n.toLowerCase()}" data-l="${LV[r.l]}" data-d="${DG(r.d)}"><summary>${r.n}</summary>
+<span class="tag">${LV[r.l]}</span><span class="tag">Market: ${MK[r.m]}</span><span class="tag">${dot(r.d)} Demand: ${DM[r.d]}</span>
+<p><b>Earning:</b> ${h.pay}</p><p><b>Time to first client:</b> ${h.time}</p><p>${FT(r.d)}</p>
+<ol class="steps">${h.steps.map(s=>`<li>${s.replace(/\{n\}/g,r.n)}</li>`).join('')}</ol></details>`}).join('')}</div>
+<h2>Popular starter skills</h2>${cards(FREE)}
+<h2>Where to find clients</h2><div class="grid">${PLAT.map(p=>`<div class="card"><h3>${p[0]}</h3>${L('Open',p[1])}</div>`).join('')}</div>
+<p class="note">Earnings are rough guides and depend on skill, clients and country of the client.</p>
+<h2>Frequently asked questions</h2>${faqHtml(FLFAQ)}`,
+govt:()=>{const cats=['All',...new Set(GOV.map(g=>g[1]))];const f=GOV.filter(g=>(gc=='All'||g[1]==gc)&&g.join(' ').toLowerCase().includes(gq.toLowerCase()));
+return `<h1>Government jobs</h1><p>Tap any job to see what it is, how to get it and the typical package.</p>
+<input id="gs" placeholder="Search a job or exam" value="${gq}" oninput="gq=this.value;renderKeep()"> <select onchange="gc=this.value;render()">${cats.map(c=>`<option ${c==gc?'selected':''}>${c}</option>`).join('')}</select>
+<p>${f.length} careers</p><div class="grid" id="gl">${f.map(g=>{
+ const p=ALL.find(x=>x.name==g[0])||{name:g[0],exam:g[2],ci:11,mode:'state',cat:g[1],id:'',icon:'🏛️'},c=auto(p);
+ return `<details class="card"><summary>🏛️ ${g[0]}</summary><span class="tag">${g[1]}</span>
+ <p><b>What it is:</b> ${c.intro}</p><p><b>Day to day:</b> ${c.day}</p><p><b>Exam / entry:</b> ${g[2]}</p>
+ <p><b>Qualification:</b> ${c.glance[2][1]}</p><p><b>Avg. package:</b> ${c.pay}</p>
+ <p><b>How to get this job:</b></p><ol class="steps">${c.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+ ${p.id?`<a class="link" href="#professions/${slug(p.cat)}/${p.id}">Full career guide ↗</a>`:''}</details>`}).join('')}</div>
+<p class="note">${NOTE}</p><h2>Frequently asked questions</h2>${faqHtml(GOVFAQ)}`},
+about:()=>`<h1>About</h1><div class="card" style="max-width:720px"><span class="ico" style="font-size:3rem">👩‍💻</span><h2>Hey, it's Aditi Bharimalla.</h2><p>I'm a data and product analyst. I built this site for students so they can find the career that matches their interest, with the exams, universities and scholarships needed to get there.</p><p>Information is a guide only. Please confirm details on official websites.</p></div>`,
+terms:()=>`<h1>Terms &amp; Conditions</h1><div class="card" style="max-width:760px"><p><b>1. Purpose.</b> CareerPath offers general career information for students. It is not professional counselling.</p><p><b>2. Accuracy.</b> Exam names, dates, eligibility, fees and scholarships change often. Verify on the official website before acting.</p><p><b>3. Accounts.</b> You may sign in with Google or Apple. We store your name, email, sign-in provider, selected interest and last login to run the service.</p><p><b>4. Privacy.</b> Your data is stored in Supabase, is not sold, and is visible only to you and the site owner. Ask the owner to delete your data at any time.</p><p><b>5. External links.</b> We are not responsible for content on third-party websites.</p><p><b>6. Conduct.</b> Do not misuse the service or attempt to access others' data.</p><p><b>7. Changes.</b> These terms may be updated; continued use means you accept them.</p></div>`
+};
+
+function buildNav(){
+  const cur=(location.hash.slice(1)||'home').split('/')[0];
+  nav.innerHTML=`<b>CareerPath</b>${NAV.map(n=>`<a href="#${n[0]}" class="${cur==n[0]?'on':''}">${n[1]}</a>`).join('')}${user?`<a href="#" onclick="signOut();return false">Log out (${(user.user_metadata?.name||user.email||'').split(' ')[0]})</a>`:`<a href="#" onclick="openModal();return false">Sign in</a>`}`;
+}
+function render(){
+  const parts=(location.hash.slice(1)||'home').split('/'); const p=pages[parts[0]]?parts[0]:'home';
+  document.body.style.background=COL[p];
+  app.innerHTML=pages[p](parts); buildNav(); scrollTo(0,0);
+}
+function renderKeep(){const f=document.getElementById('gs');const pos=f.selectionStart;app.innerHTML=pages.govt();const n=document.getElementById('gs');n.focus();n.setSelectionRange(pos,pos)}
+addEventListener('hashchange',render);
+
+/* ============ 4. Icons pop when cursor comes near ============ */
+addEventListener('mousemove',e=>{
+  document.querySelectorAll('.ico').forEach(el=>{
+    const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    el.classList.toggle('near',Math.hypot(e.clientX-cx,e.clientY-cy)<70);
   });
-})();
-
-/* ================= CLICK HANDLING ================= */
-var IS_LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-
-document.addEventListener('click', function(e){
-
-  /* 1) MENU ITEMS: change the whole interface colour to that page's colour */
-  var t = e.target.closest('a[data-theme]');
-  if (t) {
-    window.mcpTheme.set(t.getAttribute('data-theme'));
-    if (links) links.classList.remove('open');
-    var modifier = e.ctrlKey || e.metaKey || e.shiftKey || t.target === '_blank';
-    if (!modifier) {
-      e.preventDefault();
-      // On localhost / file preview: only change colours (stay on this page).
-      // On the real site: show the new colour, then open the page.
-      if (!IS_LOCAL) setTimeout(function(){ window.location.href = t.href; }, 600);
-    }
-    return;
-  }
-
-  /* 2) cards, SSO buttons and other footer links: stay highlighted */
-  var el = e.target.closest('.glass:not(.terms-box),.sso,.ftr-links a');
-  if (el) {
-    var group = el.parentElement ? el.parentElement.children : [];
-    [].forEach.call(group, function(s){ if (s !== el) s.classList.remove('is-selected'); });
-    var isNavLink = el.tagName === 'A' && /^https?:/.test(el.getAttribute('href') || '');
-    if (isNavLink) {
-      el.classList.add('is-selected');
-      if (!e.ctrlKey && !e.metaKey && !e.shiftKey && el.target !== '_blank') {
-        e.preventDefault();
-        setTimeout(function(){ window.location.href = el.href; }, 350);
-      }
-    } else {
-      el.classList.toggle('is-selected');
-    }
-  }
-
-  /* 3) buttons / close / logo / avatar flash inverted colours for a moment */
-  var fl = e.target.closest('.btn,.close,.nav-toggle,.avatar,.logo');
-  if (fl) {
-    fl.classList.add('flash');
-    setTimeout(function(){ fl.classList.remove('flash'); }, 450);
-  }
 });
-
-/* ================= AUTH UI ================= */
-var mode = 'login';
-function openAuth(m){ document.getElementById('authModal').hidden = false; setMode(m); }
-function closeAuth(){ document.getElementById('authModal').hidden = true; }
-document.getElementById('authModal').addEventListener('click', function(e){ if (e.target === this) closeAuth(); });
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeAuth(); });
-
-function setMode(m){
-  mode = m;
-  var s = m === 'signup';
-  document.getElementById('tabLogin').classList.toggle('on', !s);
-  document.getElementById('tabSignup').classList.toggle('on', s);
-  document.getElementById('fName').hidden = !s;
-  document.getElementById('termsRow').hidden = !s;
-  document.getElementById('authTitle').textContent = s ? 'Create your account' : 'Welcome back';
-  document.getElementById('authSub').textContent = s ? 'Sign up to save your career path.' : 'Log in to save your career path.';
-  document.getElementById('authSubmit').textContent = s ? 'Sign up' : 'Log in';
-  document.getElementById('authMsg').textContent = '';
-}
-function setMsg(t){ document.getElementById('authMsg').textContent = t; }
-
-/* ================= SESSION (display only) ================= */
-function setUser(u){
-  try { localStorage.setItem('mcp-user', JSON.stringify(u)); } catch(e){}
-  renderUser();
-  closeAuth();
-}
-function renderUser(){
-  var u = null;
-  try { u = JSON.parse(localStorage.getItem('mcp-user') || 'null'); } catch(e){}
-  document.getElementById('userChip').hidden = !u;
-  document.getElementById('btnLogin').hidden = !!u;
-  document.getElementById('btnSignup').hidden = !!u;
-  document.getElementById('btnLogout').hidden = !u;
-  if (u) document.getElementById('userChip').textContent = '👋 ' + (u.name || u.email);
-}
-function logout(){ try { localStorage.removeItem('mcp-user'); } catch(e){} renderUser(); }
-renderUser();
-
-/* ================= GOOGLE (Gmail) =================
-   Create an OAuth Client ID in Google Cloud Console, add your site URL
-   as an Authorized JavaScript origin, and paste the ID below.
-   Verify the token on YOUR server before trusting it. */
-var GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
-function googleAuth(){
-  if (!window.google || GOOGLE_CLIENT_ID.indexOf('YOUR_') === 0) { setMsg('Add your Google Client ID in the code to enable Google login.'); return; }
-  google.accounts.oauth2.initTokenClient({
-    client_id: GOOGLE_CLIENT_ID,
-    scope: 'openid email profile',
-    callback: function(resp){
-      if (resp.error) { setMsg('Google sign-in failed.'); return; }
-      fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers:{ Authorization:'Bearer ' + resp.access_token } })
-        .then(function(r){ return r.json(); })
-        .then(function(p){ setUser({ name:p.name, email:p.email, provider:'google' }); });
-    }
-  }).requestAccessToken();
-}
-
-/* ================= APPLE (iPhone / iCloud) =================
-   Needs an Apple Developer account + Services ID with "Sign in with Apple". */
-var APPLE_CLIENT_ID = 'YOUR.APPLE.SERVICES.ID';
-var APPLE_REDIRECT  = 'https://mycareerpath.in/explore/';
-function appleAuth(){
-  if (!window.AppleID || APPLE_CLIENT_ID.indexOf('YOUR') === 0) { setMsg('Add your Apple Services ID in the code to enable Apple login.'); return; }
-  AppleID.auth.init({ clientId: APPLE_CLIENT_ID, scope:'name email', redirectURI: APPLE_REDIRECT, usePopup:true });
-  AppleID.auth.signIn().then(function(r){
-    var n = r.user && r.user.name ? (r.user.name.firstName + ' ' + (r.user.name.lastName||'')) : '';
-    setUser({ name:n.trim(), email:(r.user && r.user.email) || 'Apple user', provider:'apple' });
-  }).catch(function(){ setMsg('Apple sign-in cancelled.'); });
-}
-
-/* ================= EMAIL (needs a backend) =================
-   Never store passwords in the browser. Connect this to your own API. */
-function emailAuth(){
-  var email = document.getElementById('fEmail').value.trim();
-  var pass  = document.getElementById('fPass').value;
-  if (!/^\S+@\S+\.\S+$/.test(email)) { setMsg('Enter a valid email.'); return; }
-  if (pass.length < 8) { setMsg('Password must be at least 8 characters.'); return; }
-  if (mode === 'signup') {
-    if (!document.getElementById('fName').value.trim()) { setMsg('Please enter your name.'); return; }
-    if (!document.getElementById('fTerms').checked) { setMsg('Please accept the Terms & Conditions.'); return; }
-  }
-  setMsg('Connect this button to your backend API (e.g. POST /api/' + mode + ').');
-}
+render();
 </script>
 </body>
 </html>
