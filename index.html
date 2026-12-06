@@ -84,7 +84,7 @@ summary{cursor:pointer;font-weight:700}
    create policy "own row edit"  on public.students for update using (auth.uid()=id);
  You (the owner) see every student in Table Editor. Never put the service_role key in this file.
 */
-const SB_URL='YOUR_SUPABASE_URL', SB_KEY='YOUR_SUPABASE_ANON_KEY';
+const SB_URL='https://kpoigkkurebyhexdjmet.supabase.co/rest/v1/', SB_KEY='sb_publishable_lu29MJ1001xtl1jjznZpTA_LG8b64bO';
 const ready=!SB_URL.startsWith('YOUR');
 const sb=ready?supabase.createClient(SB_URL,SB_KEY):null;
 let user=null;
